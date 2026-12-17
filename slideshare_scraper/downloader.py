@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-SlideShare 簡報下載器
+Descargador de presentaciones de SlideShare
 
-根據 CSV 檔案中的 URL 連結，下載每個簡報的所有投影片圖片。
+Descarga todas las imágenes de diapositivas de cada presentación según los enlaces del archivo CSV.
 """
 
 import os
@@ -36,32 +36,32 @@ from .constants import OUTPUT_BASE_DIR
 
 
 class SlideShareDownloader:
-    """SlideShare 簡報圖片下載器"""
+    """Descargador de imágenes de presentaciones de SlideShare"""
 
     def __init__(self, headless: bool = True, download_delay: float = 1.0,
                  max_retries: int = 3, parallel_workers: int = 1,
                  environment: str = "development"):
         """
-        初始化下載器
+        Inicializa el descargador
 
         Args:
-            headless: 是否使用無頭模式
-            download_delay: 下載間隔時間（秒）
-            max_retries: 最大重試次數
-            parallel_workers: 並行工作執行緒數量（預設：1）
-            environment: 環境設定
+            headless: si se usa modo sin interfaz
+            download_delay: intervalo entre descargas (segundos)
+            max_retries: número máximo de reintentos
+            parallel_workers: número de hilos de trabajo en paralelo (predeterminado: 1)
+            environment: entorno de configuración
         """
         self.config = get_environment_config(environment)
         self.headless = headless
         self.download_delay = download_delay
         self.max_retries = max_retries
         self.parallel_workers = parallel_workers
-        
-        # WebDriver 相關
+
+        # Relacionado con WebDriver
         self.driver = None
         self.wait = None
-        
-        # 統計資訊
+
+        # Estadísticas
         self.stats = {
             "total_presentations": 0,
             "successful_downloads": 0,
@@ -70,16 +70,16 @@ class SlideShareDownloader:
             "start_time": None,
             "end_time": None
         }
-        
-        # 設定日誌
+
+        # Configurar el log
         self._setup_logging()
-        
-        # 創建輸出目錄
+
+        # Crear el directorio de salida
         self.output_base = "output_files"
         self._ensure_directory_exists(self.output_base)
 
     def _setup_logging(self):
-        """設定日誌系統"""
+        """Configura el sistema de log"""
         logging.basicConfig(
             level=logging.INFO,
             format='%(asctime)s - %(levelname)s - %(message)s',
@@ -91,69 +91,67 @@ class SlideShareDownloader:
         self.logger = logging.getLogger(__name__)
 
     def _ensure_directory_exists(self, directory: str):
-        """確保目錄存在"""
+        """Asegura que el directorio exista"""
         Path(directory).mkdir(parents=True, exist_ok=True)
 
     def setup_driver(self):
-        """設定 WebDriver"""
+        """Configura el WebDriver"""
         try:
             chrome_options = Options()
-            
+
             if self.headless:
                 chrome_options.add_argument("--headless")
-            
-            # 基本選項
-            chrome_options.add_argument("--no-sandbox")
+
+            # Opciones básicas
             chrome_options.add_argument("--disable-dev-shm-usage")
             chrome_options.add_argument("--disable-gpu")
             chrome_options.add_argument("--window-size=1920,1080")
             chrome_options.add_argument("--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
-            
-            # 建立 WebDriver
+
+            # Crear el WebDriver
             try:
                 service = Service(ChromeDriverManager().install())
                 self.driver = webdriver.Chrome(service=service, options=chrome_options)
             except WebDriverException as e:
                 if "cannot find Chrome binary" in str(e):
-                    self.logger.info("Chrome 不可用，嘗試使用 Edge...")
+                    self.logger.info("Chrome no está disponible, intentando con Edge...")
                     edge_options = EdgeOptions()
                     if self.headless:
                         edge_options.add_argument("--headless")
-                    edge_options.add_argument("--no-sandbox")
                     edge_options.add_argument("--disable-dev-shm-usage")
-                    
+
                     edge_service = EdgeService(EdgeChromiumDriverManager().install())
                     self.driver = webdriver.Edge(service=edge_service, options=edge_options)
                 else:
                     raise e
-            
-            # 設定超時時間
+
+            # Establecer los tiempos máximos de espera
             self.driver.set_page_load_timeout(60)
             self.wait = WebDriverWait(self.driver, 30)
-            
-            self.logger.info("WebDriver 設定完成")
-            
+
+            self.logger.info("WebDriver configurado")
+
         except Exception as e:
-            self.logger.error(f"設定 WebDriver 時發生錯誤: {e}")
+            self.logger.error(f"Error al configurar WebDriver: {e}")
             raise
 
     def _sanitize_filename(self, filename: str) -> str:
-        """清理檔案名稱，移除不合法字符"""
+        """Limpia el nombre de archivo eliminando caracteres no válidos"""
         if not filename:
             return "unknown"
 
-        # 移除或替換不合法字符（包括單引號和其他特殊字符）
+        # Eliminar o reemplazar caracteres no válidos (incluidas comillas simples y otros caracteres especiales)
         filename = re.sub(r'[<>:"/\\|?*\'`]', '_', filename)
 
-        # 移除多餘空白和特殊字符
+        # Eliminar espacios sobrantes y caracteres especiales
         filename = re.sub(r'\s+', ' ', filename).strip()
-        filename = re.sub(r'[._\-\s]+$', '', filename)  # 移除結尾的點、底線、破折號、空白
-        filename = re.sub(r'^[._\-\s]+', '', filename)  # 移除開頭的點、底線、破折號、空白
+        filename = re.sub(r'[._\-\s]+$', '', filename)  # Quitar puntos, guiones bajos, guiones y espacios al final
+        filename = re.sub(r'^[._\-\s]+', '', filename)  # Quitar puntos, guiones bajos, guiones y espacios al inicio
 
-        # 限制長度（考慮 Windows 路徑限制，更保守的長度）
-        max_length = 40  # 減少到40字符，為完整路徑留出更多空間
+        # Limitar la longitud (por el límite de rutas de Windows, se usa una longitud conservadora)
+        max_length = 40  # Reducido a 40 caracteres para dejar más espacio a la ruta completa
         if len(filename) > max_length:
-            # 智慧截斷：嘗試在單詞邊界截斷
+            # Recorte inteligente: intentar cortar en un límite de palabra
             words = filename.split()
             truncated = ""
             for word in words:
@@ -165,39 +163,39 @@ class SlideShareDownloader:
             if truncated:
                 filename = truncated
             else:
-                # 如果單個單詞就超長，直接截斷
+                # Si una sola palabra ya es demasiado larga, cortar directamente
                 filename = filename[:max_length]
 
-        # 確保不是空字符串
+        # Asegurar que no quede vacío
         if not filename:
             filename = "unknown"
 
         return filename
 
     def _extract_title_from_url(self, url: str) -> str:
-        """從 URL 中提取標題"""
+        """Extrae el título a partir de la URL"""
         try:
-            # SlideShare URL 格式通常是 /username/title-slug
+            # El formato de URL de SlideShare suele ser /usuario/titulo-slug
             path = urlparse(url).path
             parts = path.strip('/').split('/')
             if len(parts) >= 2:
                 title_slug = parts[-1]
-                # 將 slug 轉換為可讀標題
+                # Convertir el slug en un título legible
                 title = title_slug.replace('-', ' ').title()
                 return self._sanitize_filename(title)
         except Exception as e:
-            self.logger.warning(f"無法從 URL 提取標題: {e}")
-        
-        # 備用方案：使用 URL 的最後部分
+            self.logger.warning(f"No se pudo extraer el título de la URL: {e}")
+
+        # Alternativa: usar la última parte de la URL
         return self._sanitize_filename(url.split('/')[-1] or "unknown_presentation")
 
     def _get_presentation_title(self, url: str) -> str:
-        """獲取簡報標題"""
+        """Obtiene el título de la presentación"""
         try:
             self.driver.get(url)
             time.sleep(3)
-            
-            # 嘗試多種標題選擇器
+
+            # Probar varios selectores de título
             title_selectors = [
                 'h1[data-cy="presentation-title"]',
                 'h1.slideshow-title',
@@ -205,7 +203,7 @@ class SlideShareDownloader:
                 '.presentation-title',
                 '[data-testid="presentation-title"]'
             ]
-            
+
             for selector in title_selectors:
                 try:
                     title_element = self.driver.find_element(By.CSS_SELECTOR, selector)
@@ -214,36 +212,36 @@ class SlideShareDownloader:
                         return self._sanitize_filename(title)
                 except NoSuchElementException:
                     continue
-            
-            # 如果都找不到，從 URL 提取
+
+            # Si no se encuentra ninguno, extraerlo de la URL
             return self._extract_title_from_url(url)
-            
+
         except Exception as e:
-            self.logger.warning(f"獲取標題失敗，使用 URL 提取: {e}")
+            self.logger.warning(f"No se pudo obtener el título, se usará el de la URL: {e}")
             return self._extract_title_from_url(url)
 
     def _extract_slide_images(self, url: str) -> List[Dict[str, str]]:
-        """提取簡報中的所有投影片圖片"""
+        """Extrae todas las imágenes de diapositivas de la presentación"""
         try:
             self.driver.get(url)
-            time.sleep(5)  # 等待頁面載入
-            
-            # 等待投影片容器載入
+            time.sleep(5)  # Esperar a que cargue la página
+
+            # Esperar a que cargue el contenedor de diapositivas
             try:
                 self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, '.vertical-slide-image')))
             except TimeoutException:
-                self.logger.warning("投影片容器載入超時")
+                self.logger.warning("Se agotó el tiempo de carga del contenedor de diapositivas")
                 return []
-            
-            # 提取所有投影片圖片
+
+            # Extraer todas las imágenes de diapositivas
             slide_images = []
             img_elements = self.driver.find_elements(By.CSS_SELECTOR, '.vertical-slide-image')
-            
-            self.logger.info(f"找到 {len(img_elements)} 張投影片")
-            
+
+            self.logger.info(f"Se encontraron {len(img_elements)} diapositivas")
+
             for i, img_element in enumerate(img_elements, 1):
                 try:
-                    # 獲取最高解析度的圖片 URL
+                    # Obtener la URL de la imagen de mayor resolución
                     img_url = self._get_best_quality_image_url(img_element)
                     if img_url:
                         slide_images.append({
@@ -252,22 +250,22 @@ class SlideShareDownloader:
                             "alt_text": img_element.get_attribute("alt") or f"Slide {i}"
                         })
                 except Exception as e:
-                    self.logger.warning(f"提取第 {i} 張投影片時發生錯誤: {e}")
+                    self.logger.warning(f"Error al extraer la diapositiva {i}: {e}")
                     continue
-            
+
             return slide_images
-            
+
         except Exception as e:
-            self.logger.error(f"提取投影片圖片時發生錯誤: {e}")
+            self.logger.error(f"Error al extraer las imágenes de diapositivas: {e}")
             return []
 
     def _get_best_quality_image_url(self, img_element) -> Optional[str]:
-        """獲取最佳品質的圖片 URL"""
+        """Obtiene la URL de la imagen de mejor calidad"""
         try:
-            # 嘗試從 srcset 獲取最高解析度圖片
+            # Intentar obtener la imagen de mayor resolución desde srcset
             srcset = img_element.get_attribute("srcset")
             if srcset:
-                # 解析 srcset，選擇最大尺寸
+                # Analizar srcset y elegir el tamaño más grande
                 sources = []
                 for source in srcset.split(','):
                     parts = source.strip().split()
@@ -280,31 +278,31 @@ class SlideShareDownloader:
                                 sources.append((url, width))
                             except ValueError:
                                 continue
-                
+
                 if sources:
-                    # 選擇最大寬度的圖片
+                    # Elegir la imagen de mayor ancho
                     best_source = max(sources, key=lambda x: x[1])
                     return best_source[0]
-            
-            # 備用方案：使用 src 屬性
+
+            # Alternativa: usar el atributo src
             return img_element.get_attribute("src")
-            
+
         except Exception as e:
-            self.logger.warning(f"獲取圖片 URL 時發生錯誤: {e}")
+            self.logger.warning(f"Error al obtener la URL de la imagen: {e}")
             return None
 
     def _download_image(self, image_url: str, save_path: str) -> bool:
-        """下載單張圖片並轉換為 JPEG 格式"""
-        # 確保目錄存在
+        """Descarga una imagen y la convierte a formato JPEG"""
+        # Asegurar que el directorio existe
         try:
             os.makedirs(os.path.dirname(save_path), exist_ok=True)
         except Exception as e:
-            self.logger.error(f"創建目錄失敗: {e}")
+            self.logger.error(f"Error al crear el directorio: {e}")
             return False
 
-        # 檢查路徑長度
+        # Comprobar la longitud de la ruta
         if len(save_path) > 250:
-            self.logger.warning(f"檔案路徑過長，可能導致下載失敗: {save_path}")
+            self.logger.warning(f"La ruta del archivo es demasiado larga y podría fallar la descarga: {save_path}")
 
         for attempt in range(self.max_retries):
             try:
@@ -316,14 +314,14 @@ class SlideShareDownloader:
                 response = requests.get(image_url, headers=headers, timeout=30)
                 response.raise_for_status()
 
-                # 檢測圖片格式並轉換為 JPEG
+                # Detectar el formato de la imagen y convertirla a JPEG
                 try:
-                    # 使用 PIL 開啟圖片
+                    # Abrir la imagen con PIL
                     image = Image.open(io.BytesIO(response.content))
 
-                    # 如果是 RGBA 模式（有透明度），轉換為 RGB
+                    # Si está en modo RGBA (con transparencia), convertir a RGB
                     if image.mode in ('RGBA', 'LA', 'P'):
-                        # 創建白色背景
+                        # Crear un fondo blanco
                         background = Image.new('RGB', image.size, (255, 255, 255))
                         if image.mode == 'P':
                             image = image.convert('RGBA')
@@ -332,21 +330,21 @@ class SlideShareDownloader:
                     elif image.mode != 'RGB':
                         image = image.convert('RGB')
 
-                    # 確保檔案副檔名是 .jpg
+                    # Asegurar que la extensión sea .jpg
                     if not save_path.lower().endswith('.jpg'):
                         save_path = save_path.rsplit('.', 1)[0] + '.jpg'
 
-                    # 儲存為高品質 JPEG
+                    # Guardar como JPEG de alta calidad
                     image.save(save_path, 'JPEG', quality=95, optimize=True)
 
-                    self.logger.debug(f"成功下載並轉換圖片: {save_path}")
+                    self.logger.debug(f"Imagen descargada y convertida: {save_path}")
                     return True
 
                 except Exception as img_error:
-                    # 如果 PIL 處理失敗，嘗試直接儲存原始檔案
-                    self.logger.warning(f"圖片轉換失敗，嘗試直接儲存: {img_error}")
+                    # Si falla el procesamiento con PIL, intentar guardar el archivo original
+                    self.logger.warning(f"Falló la conversión de la imagen, se guardará el original: {img_error}")
 
-                    # 根據內容類型決定副檔名
+                    # Elegir la extensión según el tipo de contenido
                     content_type = response.headers.get('content-type', '').lower()
                     if 'webp' in content_type:
                         save_path = save_path.rsplit('.', 1)[0] + '.webp'
@@ -356,27 +354,27 @@ class SlideShareDownloader:
                     with open(save_path, 'wb') as f:
                         f.write(response.content)
 
-                    self.logger.debug(f"成功下載原始格式圖片: {save_path}")
+                    self.logger.debug(f"Imagen descargada en su formato original: {save_path}")
                     return True
 
             except (OSError, IOError) as e:
-                # 檔案系統錯誤，通常是路徑問題
+                # Error del sistema de archivos, normalmente un problema de ruta
                 if "No such file or directory" in str(e) or "cannot find the path" in str(e):
-                    self.logger.error(f"檔案路徑錯誤: {save_path}")
-                    self.logger.error(f"錯誤詳情: {e}")
+                    self.logger.error(f"Error en la ruta del archivo: {save_path}")
+                    self.logger.error(f"Detalle del error: {e}")
                     return False
                 else:
-                    self.logger.warning(f"檔案系統錯誤 (嘗試 {attempt + 1}/{self.max_retries}): {e}")
+                    self.logger.warning(f"Error del sistema de archivos (intento {attempt + 1}/{self.max_retries}): {e}")
             except Exception as e:
-                self.logger.warning(f"下載圖片失敗 (嘗試 {attempt + 1}/{self.max_retries}): {e}")
+                self.logger.warning(f"Falló la descarga de la imagen (intento {attempt + 1}/{self.max_retries}): {e}")
 
             if attempt < self.max_retries - 1:
-                time.sleep(2 ** attempt)  # 指數退避
+                time.sleep(2 ** attempt)  # Espera exponencial
 
         return False
 
     def _download_presentation(self, url: str, title: str, output_dir: str, csv_index: Optional[int] = None) -> Dict:
-        """下載單個簡報的所有投影片"""
+        """Descarga todas las diapositivas de una presentación"""
         result = {
             "url": url,
             "title": title,
@@ -388,16 +386,16 @@ class SlideShareDownloader:
         }
 
         try:
-            self.logger.info(f"開始下載簡報: {title}")
+            self.logger.info(f"Iniciando descarga de la presentación: {title}")
 
-            # 獲取簡報標題（如果沒有提供）
+            # Obtener el título de la presentación (si no se proporcionó)
             if not title or title == "unknown":
                 title = self._get_presentation_title(url)
 
-            # 創建簡報專用目錄，確保路徑不會過長
+            # Crear el directorio de la presentación, evitando rutas demasiado largas
             sanitized_title = self._sanitize_filename(title)
 
-            # 如果有 CSV 編號，添加編號前綴
+            # Si hay número de CSV, añadirlo como prefijo
             if csv_index is not None:
                 dir_name = f"{csv_index:03d}_{sanitized_title}"
             else:
@@ -405,79 +403,79 @@ class SlideShareDownloader:
 
             presentation_dir = os.path.join(output_dir, dir_name)
 
-            # 檢查完整路徑長度（Windows 限制約 260 字符）
-            if len(presentation_dir) > 200:  # 保守估計，留出空間給檔案名
-                # 進一步縮短目錄名
+            # Comprobar la longitud total de la ruta (el límite de Windows es de unos 260 caracteres)
+            if len(presentation_dir) > 200:  # Estimación conservadora, deja espacio para el nombre de archivo
+                # Acortar aún más el nombre del directorio
                 short_title = sanitized_title[:20] + "_" + str(hash(title) % 10000)
                 if csv_index is not None:
                     short_dir_name = f"{csv_index:03d}_{short_title}"
                 else:
                     short_dir_name = short_title
                 presentation_dir = os.path.join(output_dir, short_dir_name)
-                self.logger.warning(f"路徑過長，縮短目錄名：{dir_name} -> {short_dir_name}")
+                self.logger.warning(f"Ruta demasiado larga, se acortó el nombre del directorio: {dir_name} -> {short_dir_name}")
 
             self._ensure_directory_exists(presentation_dir)
             result["output_path"] = presentation_dir
 
-            # 提取所有投影片圖片
+            # Extraer todas las imágenes de diapositivas
             slide_images = self._extract_slide_images(url)
             result["total_slides"] = len(slide_images)
 
             if not slide_images:
-                result["error"] = "未找到投影片圖片"
+                result["error"] = "No se encontraron imágenes de diapositivas"
                 return result
 
-            # 下載每張投影片
+            # Descargar cada diapositiva
             successful_downloads = 0
             for slide_info in slide_images:
                 slide_num = slide_info["slide_number"]
                 image_url = slide_info["image_url"]
 
-                # 生成檔案名稱：標題_編號.jpg，確保檔案名不會過長
+                # Generar el nombre de archivo: titulo_numero.jpg, evitando que sea demasiado largo
                 base_filename = self._sanitize_filename(title)
-                # 進一步限制檔案名長度，為編號和副檔名留出空間
+                # Limitar aún más la longitud, dejando espacio para el número y la extensión
                 if len(base_filename) > 30:
                     base_filename = base_filename[:30]
                 filename = f"{base_filename}_{slide_num:03d}.jpg"
                 save_path = os.path.join(presentation_dir, filename)
 
-                # 最終檢查完整路徑長度
-                if len(save_path) > 250:  # Windows 路徑限制
-                    # 使用更短的檔案名
+                # Comprobación final de la longitud de la ruta completa
+                if len(save_path) > 250:  # Límite de rutas de Windows
+                    # Usar un nombre de archivo más corto
                     short_filename = f"slide_{slide_num:03d}.jpg"
                     save_path = os.path.join(presentation_dir, short_filename)
-                    self.logger.debug(f"路徑過長，使用簡化檔案名：{short_filename}")
+                    self.logger.debug(f"Ruta demasiado larga, se usa un nombre simplificado: {short_filename}")
 
-                # 如果檔案已存在，跳過
+                # Si el archivo ya existe, omitirlo
                 if os.path.exists(save_path):
-                    self.logger.debug(f"檔案已存在，跳過: {filename}")
+                    self.logger.debug(f"El archivo ya existe, se omite: {filename}")
                     successful_downloads += 1
                     continue
 
-                # 下載圖片
+                # Descargar la imagen
                 if self._download_image(image_url, save_path):
                     successful_downloads += 1
                     self.stats["total_slides"] += 1
 
-                # 下載間隔
+                # Pausa entre descargas
                 time.sleep(self.download_delay)
 
             result["slides_downloaded"] = successful_downloads
             result["success"] = successful_downloads > 0
 
             if result["success"]:
-                self.logger.info(f"簡報下載完成: {title} ({successful_downloads}/{len(slide_images)} 張)")
+                self.logger.info(f"Presentación descargada: {title} ({successful_downloads}/{len(slide_images)} diapositivas)")
             else:
-                result["error"] = "所有投影片下載失敗"
+                result["error"] = "Fallaron todas las diapositivas"
 
         except Exception as e:
             result["error"] = str(e)
-            self.logger.error(f"下載簡報時發生錯誤: {e}")
+            self.logger.error(f"Error al descargar la presentación: {e}")
 
         return result
 
     def download_from_csv_file(self, csv_file_path: str, output_dir: Optional[str] = None) -> Dict:
-        """從 CSV 檔案下載簡報（支援並行處理）"""
+        """Descarga presentaciones desde un archivo CSV (admite procesamiento en paralelo)"""
         if output_dir is None:
             output_dir = self.output_base
 
@@ -496,32 +494,32 @@ class SlideShareDownloader:
         }
 
         try:
-            # 讀取 CSV 檔案
+            # Leer el archivo CSV
             with open(csv_file_path, 'r', encoding='utf-8-sig') as f:
                 reader = csv.DictReader(f)
                 presentations = list(reader)
 
             if not presentations:
-                self.logger.warning(f"CSV 檔案為空: {csv_file_path}")
+                self.logger.warning(f"El archivo CSV está vacío: {csv_file_path}")
                 return results
 
-            self.logger.info(f"從 {csv_file_path} 讀取到 {len(presentations)} 個簡報")
-            self.logger.info(f"使用 {self.parallel_workers} 個並行工作執行緒")
+            self.logger.info(f"Se leyeron {len(presentations)} presentaciones de {csv_file_path}")
+            self.logger.info(f"Usando {self.parallel_workers} hilos de trabajo en paralelo")
             results["summary"]["total_presentations"] = len(presentations)
 
             if self.parallel_workers == 1:
-                # 單執行緒模式（原有邏輯）
+                # Modo de un solo hilo (lógica original)
                 self.setup_driver()
 
                 for i, presentation in enumerate(presentations, 1):
-                    url = presentation.get("連結", "").strip()
-                    title = presentation.get("標題", "").strip()
+                    url = presentation.get("Enlace", "").strip()
+                    title = presentation.get("Título", "").strip()
 
                     if not url:
-                        self.logger.warning(f"第 {i} 筆資料缺少 URL，跳過")
+                        self.logger.warning(f"Al elemento {i} le falta la URL, se omite")
                         continue
 
-                    self.logger.info(f"處理第 {i}/{len(presentations)} 個簡報: {title}")
+                    self.logger.info(f"Procesando la presentación {i}/{len(presentations)}: {title}")
 
                     download_result = self._download_presentation(url, title, output_dir, csv_index=i)
                     results["presentations"].append(download_result)
@@ -532,21 +530,21 @@ class SlideShareDownloader:
                     else:
                         results["summary"]["failed_downloads"] += 1
 
-                    self.logger.info(f"進度: {i}/{len(presentations)} 完成")
+                    self.logger.info(f"Progreso: {i}/{len(presentations)} completadas")
 
                 if self.driver:
                     self.driver.quit()
-                    self.logger.info("WebDriver 已關閉")
+                    self.logger.info("WebDriver cerrado")
 
             else:
-                # 多執行緒並行模式
+                # Modo multihilo en paralelo
                 tasks = []
                 for i, presentation in enumerate(presentations, 1):
-                    url = presentation.get("連結", "").strip()
-                    title = presentation.get("標題", "").strip()
+                    url = presentation.get("Enlace", "").strip()
+                    title = presentation.get("Título", "").strip()
 
                     if not url:
-                        self.logger.warning(f"第 {i} 筆資料缺少 URL，跳過")
+                        self.logger.warning(f"Al elemento {i} le falta la URL, se omite")
                         continue
 
                     tasks.append({
@@ -554,23 +552,23 @@ class SlideShareDownloader:
                         "url": url,
                         "title": title,
                         "output_dir": output_dir,
-                        "worker_id": None  # 將在執行時分配
+                        "worker_id": None  # Se asignará durante la ejecución
                     })
 
-                # 執行並行下載
+                # Ejecutar la descarga en paralelo
                 start_time = time.time()
                 with ThreadPoolExecutor(max_workers=self.parallel_workers) as executor:
-                    # 為每個任務分配工作執行緒 ID
+                    # Asignar un ID de hilo de trabajo a cada tarea
                     for i, task in enumerate(tasks):
                         task["worker_id"] = (i % self.parallel_workers) + 1
 
-                    # 提交所有任務
+                    # Enviar todas las tareas
                     future_to_task = {
                         executor.submit(self._download_presentation_worker, task): task
                         for task in tasks
                     }
 
-                    # 收集結果
+                    # Recoger los resultados
                     completed = 0
                     for future in as_completed(future_to_task):
                         try:
@@ -585,37 +583,37 @@ class SlideShareDownloader:
 
                             completed += 1
                             elapsed_time = time.time() - start_time
-                            self.logger.info(f"進度: {completed}/{len(tasks)} 完成 | 耗時: {elapsed_time:.1f}s")
+                            self.logger.info(f"Progreso: {completed}/{len(tasks)} completadas | Tiempo: {elapsed_time:.1f}s")
 
                         except Exception as e:
                             task = future_to_task[future]
-                            self.logger.error(f"任務 {task['task_id']} 執行失敗: {e}")
+                            self.logger.error(f"Falló la tarea {task['task_id']}: {e}")
                             results["presentations"].append({
                                 "task_id": task["task_id"],
                                 "url": task["url"],
                                 "title": task["title"],
                                 "success": False,
-                                "error": f"執行緒異常: {e}",
+                                "error": f"Excepción en el hilo: {e}",
                                 "slides_downloaded": 0,
                                 "total_slides": 0
                             })
                             results["summary"]["failed_downloads"] += 1
 
         except Exception as e:
-            self.logger.error(f"處理 CSV 檔案時發生錯誤: {e}")
+            self.logger.error(f"Error al procesar el archivo CSV: {e}")
             results["error"] = str(e)
 
         return results
 
     def _download_presentation_worker(self, task_info: Dict) -> Dict:
         """
-        並行工作執行緒：下載單個簡報
+        Hilo de trabajo en paralelo: descarga una presentación
 
         Args:
-            task_info: 包含任務資訊的字典
+            task_info: diccionario con la información de la tarea
 
         Returns:
-            下載結果字典
+            diccionario con el resultado de la descarga
         """
         url = task_info["url"]
         title = task_info["title"]
@@ -635,21 +633,20 @@ class SlideShareDownloader:
             "output_path": None
         }
 
-        # 為每個工作執行緒創建獨立的 WebDriver
+        # Crear un WebDriver independiente para cada hilo de trabajo
         driver = None
         try:
-            # 添加啟動延遲，避免同時啟動太多瀏覽器
+            # Retraso de arranque, para no abrir demasiados navegadores a la vez
             startup_delay = random.uniform(0, 3)
             time.sleep(startup_delay)
 
-            self.logger.info(f"[工作執行緒 {worker_id}] 開始下載簡報: {title}")
+            self.logger.info(f"[Hilo {worker_id}] Iniciando descarga de la presentación: {title}")
 
-            # 設定獨立的 WebDriver
+            # Configurar un WebDriver independiente
             chrome_options = Options()
             if self.headless:
                 chrome_options.add_argument("--headless")
 
-            chrome_options.add_argument("--no-sandbox")
             chrome_options.add_argument("--disable-dev-shm-usage")
             chrome_options.add_argument("--disable-gpu")
             chrome_options.add_argument("--window-size=1920,1080")
@@ -663,7 +660,6 @@ class SlideShareDownloader:
                     edge_options = EdgeOptions()
                     if self.headless:
                         edge_options.add_argument("--headless")
-                    edge_options.add_argument("--no-sandbox")
                     edge_options.add_argument("--disable-dev-shm-usage")
 
                     edge_service = EdgeService(EdgeChromiumDriverManager().install())
@@ -674,7 +670,7 @@ class SlideShareDownloader:
             driver.set_page_load_timeout(60)
             wait = WebDriverWait(driver, 30)
 
-            # 獲取簡報標題（如果沒有提供）
+            # Obtener el título de la presentación (si no se proporcionó)
             if not title or title == "unknown":
                 driver.get(url)
                 time.sleep(3)
@@ -700,56 +696,56 @@ class SlideShareDownloader:
                 if not title:
                     title = self._extract_title_from_url(url)
 
-            # 創建簡報專用目錄，確保路徑不會過長
+            # Crear el directorio de la presentación, evitando rutas demasiado largas
             sanitized_title = self._sanitize_filename(title)
 
-            # 添加 CSV 編號前綴
+            # Añadir el número del CSV como prefijo
             dir_name = f"{task_id:03d}_{sanitized_title}"
             presentation_dir = os.path.join(output_dir, dir_name)
 
-            # 檢查完整路徑長度
+            # Comprobar la longitud total de la ruta
             if len(presentation_dir) > 200:
                 short_title = sanitized_title[:20] + "_" + str(hash(title) % 10000)
                 short_dir_name = f"{task_id:03d}_{short_title}"
                 presentation_dir = os.path.join(output_dir, short_dir_name)
-                self.logger.warning(f"[工作執行緒 {worker_id}] 路徑過長，縮短目錄名：{dir_name} -> {short_dir_name}")
+                self.logger.warning(f"[Hilo {worker_id}] Ruta demasiado larga, se acortó el nombre del directorio: {dir_name} -> {short_dir_name}")
 
             self._ensure_directory_exists(presentation_dir)
             result["output_path"] = presentation_dir
 
-            # 提取所有投影片圖片
+            # Extraer todas las imágenes de diapositivas
             driver.get(url)
             time.sleep(5)
 
             try:
                 wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, '.vertical-slide-image')))
             except TimeoutException:
-                result["error"] = "投影片容器載入超時"
+                result["error"] = "Se agotó el tiempo de carga del contenedor de diapositivas"
                 return result
 
             img_elements = driver.find_elements(By.CSS_SELECTOR, '.vertical-slide-image')
             result["total_slides"] = len(img_elements)
 
             if not img_elements:
-                result["error"] = "未找到投影片圖片"
+                result["error"] = "No se encontraron imágenes de diapositivas"
                 return result
 
-            self.logger.info(f"[工作執行緒 {worker_id}] 找到 {len(img_elements)} 張投影片")
+            self.logger.info(f"[Hilo {worker_id}] Se encontraron {len(img_elements)} diapositivas")
 
-            # 下載每張投影片
+            # Descargar cada diapositiva
             successful_downloads = 0
             for i, img_element in enumerate(img_elements, 1):
                 try:
                     img_url = self._get_best_quality_image_url(img_element)
                     if img_url:
-                        # 生成檔案名稱，確保不會過長
+                        # Generar el nombre de archivo, evitando que sea demasiado largo
                         base_filename = self._sanitize_filename(title)
                         if len(base_filename) > 30:
                             base_filename = base_filename[:30]
                         filename = f"{base_filename}_{i:03d}.jpg"
                         save_path = os.path.join(presentation_dir, filename)
 
-                        # 檢查完整路徑長度
+                        # Comprobar la longitud de la ruta completa
                         if len(save_path) > 250:
                             short_filename = f"slide_{i:03d}.jpg"
                             save_path = os.path.join(presentation_dir, short_filename)
@@ -764,20 +760,20 @@ class SlideShareDownloader:
                         time.sleep(self.download_delay)
 
                 except Exception as e:
-                    self.logger.warning(f"[工作執行緒 {worker_id}] 提取第 {i} 張投影片時發生錯誤: {e}")
+                    self.logger.warning(f"[Hilo {worker_id}] Error al extraer la diapositiva {i}: {e}")
                     continue
 
             result["slides_downloaded"] = successful_downloads
             result["success"] = successful_downloads > 0
 
             if result["success"]:
-                self.logger.info(f"[工作執行緒 {worker_id}] 簡報下載完成: {title} ({successful_downloads}/{len(img_elements)} 張)")
+                self.logger.info(f"[Hilo {worker_id}] Presentación descargada: {title} ({successful_downloads}/{len(img_elements)} diapositivas)")
             else:
-                result["error"] = "所有投影片下載失敗"
+                result["error"] = "Fallaron todas las diapositivas"
 
         except Exception as e:
             result["error"] = str(e)
-            self.logger.error(f"[工作執行緒 {worker_id}] 下載簡報時發生錯誤: {e}")
+            self.logger.error(f"[Hilo {worker_id}] Error al descargar la presentación: {e}")
 
         finally:
             if driver:
@@ -788,25 +784,25 @@ class SlideShareDownloader:
     def download_from_directory(self, input_directory: str, output_dir: Optional[str] = None,
                                file_pattern: str = "*.csv", category_filter: Optional[str] = None,
                                section_filter: Optional[str] = None) -> Dict:
-        """從目錄中的所有 CSV 檔案下載簡報"""
+        """Descarga presentaciones de todos los archivos CSV de un directorio"""
         if output_dir is None:
             output_dir = self.output_base
 
         self._ensure_directory_exists(output_dir)
 
-        # 找到所有 CSV 檔案
+        # Buscar todos los archivos CSV
         input_path = Path(input_directory)
         all_csv_files = list(input_path.glob(file_pattern))
 
-        # 應用過濾器
+        # Aplicar los filtros
         csv_files = []
         for csv_file in all_csv_files:
             filename = csv_file.stem
 
-            # 應用類別過濾器
+            # Aplicar el filtro de categoría
             if category_filter and category_filter.lower() not in filename.lower():
                 continue
-            # 應用區塊過濾器
+            # Aplicar el filtro de sección
             if section_filter and section_filter.lower() not in filename.lower():
                 continue
 
@@ -814,13 +810,13 @@ class SlideShareDownloader:
 
         if not csv_files:
             if category_filter or section_filter:
-                self.logger.warning(f"在目錄 {input_directory} 中未找到符合過濾條件的 CSV 檔案")
-                return {"error": f"未找到符合過濾條件的 CSV 檔案（類別：{category_filter}，區塊：{section_filter}）"}
+                self.logger.warning(f"No se encontraron archivos CSV que cumplan los filtros en {input_directory}")
+                return {"error": f"No se encontraron archivos CSV que cumplan los filtros (categoría: {category_filter}, sección: {section_filter})"}
             else:
-                self.logger.warning(f"在目錄 {input_directory} 中未找到 CSV 檔案")
-                return {"error": "未找到 CSV 檔案"}
+                self.logger.warning(f"No se encontraron archivos CSV en {input_directory}")
+                return {"error": "No se encontraron archivos CSV"}
 
-        self.logger.info(f"找到 {len(csv_files)} 個 CSV 檔案")
+        self.logger.info(f"Se encontraron {len(csv_files)} archivos CSV")
 
         all_results = {
             "input_directory": input_directory,
@@ -835,18 +831,18 @@ class SlideShareDownloader:
             }
         }
 
-        # 處理每個 CSV 檔案
+        # Procesar cada archivo CSV
         for csv_file in csv_files:
-            self.logger.info(f"處理 CSV 檔案: {csv_file.name}")
+            self.logger.info(f"Procesando el archivo CSV: {csv_file.name}")
 
-            # 為每個 CSV 檔案創建子目錄
+            # Crear un subdirectorio para cada archivo CSV
             csv_output_dir = os.path.join(output_dir, csv_file.stem)
 
-            # 下載該 CSV 檔案中的所有簡報
+            # Descargar todas las presentaciones de ese archivo CSV
             file_results = self.download_from_csv_file(str(csv_file), csv_output_dir)
             all_results["csv_files"].append(file_results)
 
-            # 累計統計
+            # Acumular estadísticas
             summary = file_results.get("summary", {})
             all_results["total_summary"]["total_presentations"] += summary.get("total_presentations", 0)
             all_results["total_summary"]["successful_downloads"] += summary.get("successful_downloads", 0)
@@ -859,33 +855,33 @@ class SlideShareDownloader:
                                    category_filter: Optional[str] = None,
                                    section_filter: Optional[str] = None) -> Dict:
         """
-        從 output_url 目錄下載簡報
+        Descarga presentaciones desde el directorio output_url
 
         Args:
-            url_directory: output_url 目錄路徑
-            category_filter: 類別過濾器（可選）
-            section_filter: 區塊過濾器（可選）
+            url_directory: ruta del directorio output_url
+            category_filter: filtro de categoría (opcional)
+            section_filter: filtro de sección (opcional)
         """
         url_path = Path(url_directory)
         if not url_path.exists():
-            return {"error": f"目錄不存在: {url_directory}"}
+            return {"error": f"El directorio no existe: {url_directory}"}
 
-        # 找到所有時間戳目錄
+        # Buscar todos los directorios con marca de tiempo
         timestamp_dirs = [d for d in url_path.iterdir() if d.is_dir()]
 
         if not timestamp_dirs:
-            return {"error": f"在 {url_directory} 中未找到時間戳目錄"}
+            return {"error": f"No se encontraron directorios con marca de tiempo en {url_directory}"}
 
-        # 選擇最新的目錄
+        # Elegir el directorio más reciente
         latest_dir = max(timestamp_dirs, key=lambda x: x.stat().st_mtime)
-        self.logger.info(f"使用最新的 URL 目錄: {latest_dir.name}")
+        self.logger.info(f"Usando el directorio de URLs más reciente: {latest_dir.name}")
 
-        # 找到符合條件的 CSV 檔案
+        # Buscar los archivos CSV que cumplan las condiciones
         csv_files = []
         for csv_file in latest_dir.glob("*.csv"):
             filename = csv_file.stem
 
-            # 應用過濾器
+            # Aplicar los filtros
             if category_filter and category_filter.lower() not in filename.lower():
                 continue
             if section_filter and section_filter.lower() not in filename.lower():
@@ -894,43 +890,43 @@ class SlideShareDownloader:
             csv_files.append(csv_file)
 
         if not csv_files:
-            return {"error": "未找到符合條件的 CSV 檔案"}
+            return {"error": "No se encontraron archivos CSV que cumplan las condiciones"}
 
-        self.logger.info(f"找到 {len(csv_files)} 個符合條件的 CSV 檔案")
+        self.logger.info(f"Se encontraron {len(csv_files)} archivos CSV que cumplen las condiciones")
 
-        # 創建對應的輸出目錄
+        # Crear el directorio de salida correspondiente
         output_dir = os.path.join(self.output_base, latest_dir.name)
 
-        # 下載所有符合條件的簡報
+        # Descargar todas las presentaciones que cumplan las condiciones
         return self.download_from_directory(str(latest_dir), output_dir, "*.csv")
 
     def print_summary(self, results: Dict):
-        """列印下載摘要"""
+        """Muestra el resumen de la descarga"""
         print("\n" + "="*70)
-        print("📥 SlideShare 簡報下載摘要")
+        print("📥 Resumen de descarga de presentaciones de SlideShare")
         print("="*70)
 
         if "total_summary" in results:
             summary = results["total_summary"]
-            print(f"📁 處理的 CSV 檔案: {summary.get('total_csv_files', 0)} 個")
-            print(f"📊 總簡報數量: {summary.get('total_presentations', 0)} 個")
-            print(f"✅ 成功下載: {summary.get('successful_downloads', 0)} 個")
-            print(f"❌ 下載失敗: {summary.get('failed_downloads', 0)} 個")
-            print(f"🖼️  總投影片數: {summary.get('total_slides', 0)} 張")
+            print(f"📁 Archivos CSV procesados: {summary.get('total_csv_files', 0)}")
+            print(f"📊 Total de presentaciones: {summary.get('total_presentations', 0)}")
+            print(f"✅ Descargadas correctamente: {summary.get('successful_downloads', 0)}")
+            print(f"❌ Descargas fallidas: {summary.get('failed_downloads', 0)}")
+            print(f"🖼️  Total de diapositivas: {summary.get('total_slides', 0)}")
 
             if summary.get('total_presentations', 0) > 0:
                 success_rate = (summary.get('successful_downloads', 0) /
                               summary.get('total_presentations', 1)) * 100
-                print(f"📈 成功率: {success_rate:.1f}%")
+                print(f"📈 Tasa de éxito: {success_rate:.1f}%")
 
         elif "summary" in results:
             summary = results["summary"]
-            print(f"📊 總簡報數量: {summary.get('total_presentations', 0)} 個")
-            print(f"✅ 成功下載: {summary.get('successful_downloads', 0)} 個")
-            print(f"❌ 下載失敗: {summary.get('failed_downloads', 0)} 個")
-            print(f"🖼️  總投影片數: {summary.get('total_slides', 0)} 張")
+            print(f"📊 Total de presentaciones: {summary.get('total_presentations', 0)}")
+            print(f"✅ Descargadas correctamente: {summary.get('successful_downloads', 0)}")
+            print(f"❌ Descargas fallidas: {summary.get('failed_downloads', 0)}")
+            print(f"🖼️  Total de diapositivas: {summary.get('total_slides', 0)}")
 
         if "output_directory" in results:
-            print(f"📁 輸出目錄: {results['output_directory']}")
+            print(f"📁 Directorio de salida: {results['output_directory']}")
 
         print("="*70)

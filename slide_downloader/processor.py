@@ -1,94 +1,94 @@
 """
-SlideShare 簡報下載工具 - 結果處理模組
+Herramienta de descarga de presentaciones de SlideShare - Módulo de procesamiento de resultados
 
-負責處理下載結果和顯示摘要資訊。
+Se encarga de procesar los resultados de la descarga y mostrar el resumen.
 """
 
 import sys
 
 
 class ResultProcessor:
-    """下載結果處理器"""
-    
+    """Procesador de resultados de descarga"""
+
     def __init__(self, slideshare_downloader):
-        """初始化結果處理器
-        
+        """Inicializa el procesador de resultados
+
         Args:
-            slideshare_downloader: SlideShareDownloader 實例
+            slideshare_downloader: instancia de SlideShareDownloader
         """
         self.downloader = slideshare_downloader
-    
+
     def process_results(self, results):
-        """處理下載結果
-        
+        """Procesa los resultados de la descarga
+
         Args:
-            results: 下載結果字典
+            results: diccionario con los resultados de la descarga
         """
-        # 檢查結果有效性
+        # Comprobar que el resultado es válido
         if not self._validate_results(results):
             return
-            
-        # 檢查錯誤
+
+        # Comprobar errores
         if self._check_errors(results):
             return
-            
-        # 顯示摘要
+
+        # Mostrar resumen
         self._display_summary(results)
-        
-        # 檢查失敗的下載
+
+        # Comprobar descargas fallidas
         self._check_failed_downloads(results)
-        
-        print("\n🎉 下載完成！")
-    
+
+        print("\n🎉 ¡Descarga completada!")
+
     def _validate_results(self, results):
-        """驗證結果有效性
-        
+        """Comprueba que el resultado es válido
+
         Args:
-            results: 下載結果字典
-            
+            results: diccionario con los resultados de la descarga
+
         Returns:
-            bool: 結果是否有效
+            bool: si el resultado es válido
         """
         if results is None:
-            print("❌ 錯誤：下載操作未執行")
+            print("❌ Error: la operación de descarga no se ejecutó")
             sys.exit(1)
-            
+
         return True
-    
+
     def _check_errors(self, results):
-        """檢查錯誤
-        
+        """Comprueba errores
+
         Args:
-            results: 下載結果字典
-            
+            results: diccionario con los resultados de la descarga
+
         Returns:
-            bool: 是否有錯誤
+            bool: si hubo errores
         """
         if "error" in results:
-            print(f"❌ 錯誤：{results['error']}")
+            print(f"❌ Error: {results['error']}")
             sys.exit(1)
-            
+
         return False
-    
+
     def _display_summary(self, results):
-        """顯示摘要
-        
+        """Muestra el resumen
+
         Args:
-            results: 下載結果字典
+            results: diccionario con los resultados de la descarga
         """
         self.downloader.print_summary(results)
-    
+
     def _check_failed_downloads(self, results):
-        """檢查失敗的下載
-        
+        """Comprueba las descargas fallidas
+
         Args:
-            results: 下載結果字典
+            results: diccionario con los resultados de la descarga
         """
-        # 檢查是否有失敗的下載
+        # Comprobar si hubo descargas fallidas
         if "total_summary" in results:
             failed = results["total_summary"].get("failed_downloads", 0)
         else:
             failed = results.get("summary", {}).get("failed_downloads", 0)
 
         if failed > 0:
-            print(f"\n⚠️  有 {failed} 個簡報下載失敗，請檢查日誌檔案 slideshare_downloader.log")
+            print(f"\n⚠️  Fallaron {failed} presentaciones; revise el archivo de log slideshare_downloader.log")

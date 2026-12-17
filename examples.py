@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-SlideShare 下載工具使用範例
+Ejemplos de uso de la herramienta de descarga de SlideShare
 
-這個檔案包含了各種使用場景的完整範例，展示如何使用兩步驟工作流程
-來爬取 SlideShare URL 並下載簡報圖片。
+Este archivo contiene ejemplos completos de distintos escenarios, mostrando cómo usar el flujo
+de trabajo de dos pasos para extraer URLs de SlideShare y descargar las imágenes de presentaciones.
 
-執行前請確保：
-1. 已安裝所有依賴：pip install -r requirements.txt
-2. 已安裝 Chrome 或 Edge 瀏覽器
-3. 網路連線正常
+Antes de ejecutarlo, asegúrese de:
+1. Haber instalado todas las dependencias: pip install -r requirements.txt
+2. Tener instalado el navegador Chrome o Edge
+3. Tener conexión a internet
 """
 
 import os
@@ -18,119 +18,119 @@ from datetime import datetime
 
 
 def run_command(command, description):
-    """執行命令並顯示結果"""
+    """Ejecuta un comando y muestra el resultado"""
     print(f"\n{'='*60}")
     print(f"🚀 {description}")
     print(f"{'='*60}")
-    print(f"執行命令：{command}")
+    print(f"Ejecutando: {command}")
     print("-" * 60)
-    
+
     try:
         result = subprocess.run(command, shell=True, capture_output=True, text=True)
         if result.returncode == 0:
-            print("✅ 執行成功！")
+            print("✅ ¡Ejecución exitosa!")
             if result.stdout:
-                print("輸出：")
+                print("Salida:")
                 print(result.stdout)
         else:
-            print("❌ 執行失敗！")
+            print("❌ ¡Falló la ejecución!")
             if result.stderr:
-                print("錯誤：")
+                print("Error:")
                 print(result.stderr)
         return result.returncode == 0
     except Exception as e:
-        print(f"❌ 執行異常：{e}")
+        print(f"❌ Excepción durante la ejecución: {e}")
         return False
 
 
 def example_basic_workflow():
-    """範例1：基本工作流程"""
+    """Ejemplo 1: flujo de trabajo básico"""
     print("\n" + "="*80)
-    print("📚 範例1：基本工作流程 - 爬取 business 類別的 featured 區塊")
+    print("📚 Ejemplo 1: flujo básico - extraer la sección featured de la categoría business")
     print("="*80)
-    
-    # 步驟1：爬取 URL
+
+    # Paso 1: extraer URLs
     success1 = run_command(
         "python 1_get_urls.py -c business -s featured -n 10 --headless",
-        "步驟1：爬取 business 類別的 featured 區塊 URL（10筆）"
+        "Paso 1: extraer URLs de la sección featured de business (10 elementos)"
     )
-    
+
     if success1:
-        time.sleep(2)  # 等待檔案寫入完成
-        
-        # 步驟2：下載簡報
+        time.sleep(2)  # Esperar a que termine la escritura del archivo
+
+        # Paso 2: descargar las presentaciones
         success2 = run_command(
             "python 2_download_slide.py --from-latest -c business -s featured",
-            "步驟2：下載剛才爬取的簡報圖片"
+            "Paso 2: descargar las imágenes de las presentaciones recién extraídas"
         )
-        
+
         if success2:
-            print("\n🎉 基本工作流程完成！")
-            print("📁 請檢查 output_files/ 目錄查看下載的簡報圖片")
+            print("\n🎉 ¡Flujo básico completado!")
+            print("📁 Revise el directorio output_files/ para ver las imágenes descargadas")
         else:
-            print("\n⚠️ 簡報下載失敗，請檢查日誌檔案")
+            print("\n⚠️ Falló la descarga de presentaciones; revise el archivo de log")
     else:
-        print("\n⚠️ URL 爬取失敗，請檢查網路連線和瀏覽器設定")
+        print("\n⚠️ Falló la extracción de URLs; revise la conexión y la configuración del navegador")
 
 
 def example_parallel_workflow():
-    """範例2：並行工作流程"""
+    """Ejemplo 2: flujo de trabajo en paralelo"""
     print("\n" + "="*80)
-    print("⚡ 範例2：並行工作流程 - 高效率爬取和下載")
+    print("⚡ Ejemplo 2: flujo en paralelo - extracción y descarga eficientes")
     print("="*80)
-    
-    # 步驟1：並行爬取多個類別
+
+    # Paso 1: extraer varias categorías en paralelo
     success1 = run_command(
         "python 1_get_urls.py -c technology,design -s popular -n 5 -p 2 --headless",
-        "步驟1：並行爬取 technology 和 design 類別的 popular 區塊（各5筆）"
+        "Paso 1: extraer en paralelo la sección popular de technology y design (5 elementos cada una)"
     )
 
     if success1:
         time.sleep(2)
 
-        # 步驟2：並行下載
+        # Paso 2: descarga en paralelo
         success2 = run_command(
             "python 2_download_slide.py --from-latest -p 2",
-            "步驟2：使用2個工作執行緒並行下載簡報圖片"
+            "Paso 2: descargar las imágenes con 2 hilos de trabajo en paralelo"
         )
-        
+
         if success2:
-            print("\n🎉 並行工作流程完成！")
-            print("📁 請檢查 output_files/ 目錄查看下載的簡報圖片")
+            print("\n🎉 ¡Flujo en paralelo completado!")
+            print("📁 Revise el directorio output_files/ para ver las imágenes descargadas")
 
 
 def example_specific_category():
-    """範例3：特定類別深度爬取"""
+    """Ejemplo 3: extracción a fondo de una categoría específica"""
     print("\n" + "="*80)
-    print("🎯 範例3：特定類別深度爬取 - technology 類別所有區塊")
+    print("🎯 Ejemplo 3: extracción a fondo - todas las secciones de la categoría technology")
     print("="*80)
-    
-    # 步驟1：爬取 technology 類別的所有區塊
+
+    # Paso 1: extraer todas las secciones de technology
     success1 = run_command(
         "python 1_get_urls.py -c technology -s all -n 8 -p 3 --headless",
-        "步驟1：爬取 technology 類別的所有區塊（featured, popular, new 各8筆）"
+        "Paso 1: extraer todas las secciones de technology (featured, popular, new; 8 elementos cada una)"
     )
 
     if success1:
         time.sleep(2)
 
-        # 步驟2：下載特定類別，使用顯示瀏覽器模式監控
+        # Paso 2: descargar la categoría, con el navegador visible para supervisar
         success2 = run_command(
             "python 2_download_slide.py --from-latest -c technology -d 1.5",
-            "步驟2：下載 technology 類別簡報，使用預設顯示瀏覽器模式監控"
+            "Paso 2: descargar las presentaciones de technology con el navegador visible (modo predeterminado)"
         )
-        
+
         if success2:
-            print("\n🎉 特定類別深度爬取完成！")
+            print("\n🎉 ¡Extracción a fondo de la categoría completada!")
 
 
 def example_csv_file_download():
-    """範例4：從 CSV 檔案下載"""
+    """Ejemplo 4: descarga desde un archivo CSV"""
     print("\n" + "="*80)
-    print("📄 範例4：從指定 CSV 檔案下載簡報")
+    print("📄 Ejemplo 4: descargar presentaciones desde un archivo CSV específico")
     print("="*80)
-    
-    # 首先檢查是否有現有的 CSV 檔案
+
+    # Primero comprobar si existen archivos CSV
     output_dir = "output_url"
     if os.path.exists(output_dir):
         csv_files = []
@@ -138,94 +138,94 @@ def example_csv_file_download():
             for file in files:
                 if file.endswith('.csv'):
                     csv_files.append(os.path.join(root, file))
-        
+
         if csv_files:
-            # 使用第一個找到的 CSV 檔案
+            # Usar el primer archivo CSV encontrado
             csv_file = csv_files[0]
-            print(f"📁 找到 CSV 檔案：{csv_file}")
-            
+            print(f"📁 Archivo CSV encontrado: {csv_file}")
+
             success = run_command(
                 f'python 2_download_slide.py --csv-file "{csv_file}" -p 2',
-                f"從指定 CSV 檔案下載簡報：{os.path.basename(csv_file)}"
+                f"Descargar presentaciones desde el archivo CSV: {os.path.basename(csv_file)}"
             )
-            
+
             if success:
-                print("\n🎉 CSV 檔案下載完成！")
+                print("\n🎉 ¡Descarga desde el CSV completada!")
         else:
-            print("⚠️ 未找到 CSV 檔案，請先執行步驟1爬取 URL")
+            print("⚠️ No se encontraron archivos CSV; ejecute primero el paso 1 para extraer URLs")
     else:
-        print("⚠️ output_url 目錄不存在，請先執行步驟1爬取 URL")
+        print("⚠️ El directorio output_url no existe; ejecute primero el paso 1 para extraer URLs")
 
 
 def example_help_and_info():
-    """範例5：查看說明和支援選項"""
+    """Ejemplo 5: ver la ayuda y las opciones disponibles"""
     print("\n" + "="*80)
-    print("ℹ️ 範例5：查看說明和支援選項")
+    print("ℹ️ Ejemplo 5: ver la ayuda y las opciones disponibles")
     print("="*80)
-    
-    # 查看步驟1的說明
+
+    # Ver la ayuda del paso 1
     run_command(
         "python 1_get_urls.py --help",
-        "查看步驟1（URL爬取）的完整說明"
+        "Ver la ayuda completa del paso 1 (extracción de URLs)"
     )
-    
-    # 查看支援的類別
+
+    # Ver las categorías soportadas
     run_command(
         "python 1_get_urls.py --list-categories",
-        "列出所有支援的類別"
+        "Listar todas las categorías soportadas"
     )
-    
-    # 查看支援的區塊類型
+
+    # Ver los tipos de sección soportados
     run_command(
         "python 1_get_urls.py --list-sections",
-        "列出所有支援的區塊類型"
+        "Listar todos los tipos de sección soportados"
     )
-    
-    # 查看步驟2的說明
+
+    # Ver la ayuda del paso 2
     run_command(
         "python 2_download_slide.py --help",
-        "查看步驟2（簡報下載）的完整說明"
+        "Ver la ayuda completa del paso 2 (descarga de presentaciones)"
     )
 
 
 def main():
-    """主函數 - 執行所有範例"""
-    print("🎯 SlideShare 下載工具使用範例")
+    """Función principal - ejecuta todos los ejemplos"""
+    print("🎯 Ejemplos de uso de la herramienta de descarga de SlideShare")
     print("=" * 80)
-    print("這個腳本將展示各種使用場景的完整範例")
-    print("請確保您已經安裝了所有依賴並且網路連線正常")
-    print("\n⚠️ 注意：這些範例會實際執行爬取和下載操作")
-    print("如果您只想查看命令，請直接閱讀這個檔案的原始碼")
-    
-    choice = input("\n是否要執行範例？(y/n): ").lower().strip()
-    
+    print("Este script muestra ejemplos completos de distintos escenarios de uso")
+    print("Asegúrese de haber instalado todas las dependencias y de tener conexión a internet")
+    print("\n⚠️ Atención: estos ejemplos realizan extracciones y descargas reales")
+    print("Si solo quiere ver los comandos, lea directamente el código de este archivo")
+
+    choice = input("\n¿Desea ejecutar los ejemplos? (y/n): ").lower().strip()
+
     if choice != 'y':
-        print("👋 已取消執行，您可以直接查看檔案中的範例命令")
+        print("👋 Ejecución cancelada; puede consultar los comandos de ejemplo en este archivo")
         return
-    
-    print(f"\n🕐 開始時間：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    
+
+    print(f"\n🕐 Hora de inicio: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+
     try:
-        # 執行各種範例
-        example_help_and_info()      # 先查看說明
-        example_basic_workflow()     # 基本工作流程
-        example_parallel_workflow()  # 並行工作流程
-        example_specific_category()  # 特定類別爬取
-        example_csv_file_download()  # CSV 檔案下載
-        
-        print(f"\n🕐 結束時間：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-        print("\n🎉 所有範例執行完成！")
-        print("📁 請檢查以下目錄：")
-        print("   - output_url/: 爬取的 URL 清單")
-        print("   - output_files/: 下載的簡報圖片")
-        print("📝 日誌檔案：")
-        print("   - slideshare_scraper.log: URL 爬取日誌")
-        print("   - slideshare_downloader.log: 簡報下載日誌")
-        
+        # Ejecutar los distintos ejemplos
+        example_help_and_info()      # Primero ver la ayuda
+        example_basic_workflow()     # Flujo básico
+        example_parallel_workflow()  # Flujo en paralelo
+        example_specific_category()  # Extracción de una categoría específica
+        example_csv_file_download()  # Descarga desde CSV
+
+        print(f"\n🕐 Hora de fin: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print("\n🎉 ¡Todos los ejemplos se ejecutaron!")
+        print("📁 Revise los siguientes directorios:")
+        print("   - output_url/: listas de URLs extraídas")
+        print("   - output_files/: imágenes de presentaciones descargadas")
+        print("📝 Archivos de log:")
+        print("   - slideshare_scraper.log: log de extracción de URLs")
+        print("   - slideshare_downloader.log: log de descarga de presentaciones")
+
     except KeyboardInterrupt:
-        print("\n⏹️ 用戶中斷執行")
+        print("\n⏹️ Ejecución interrumpida por el usuario")
     except Exception as e:
-        print(f"\n❌ 執行過程中發生錯誤：{e}")
+        print(f"\n❌ Ocurrió un error durante la ejecución: {e}")
 
 
 if __name__ == "__main__":

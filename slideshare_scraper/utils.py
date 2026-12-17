@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-SlideShare 爬蟲工具函數
+Funciones auxiliares del extractor de SlideShare
 
-包含路徑處理、檔案操作、URL 生成等工具函數。
+Contiene funciones para manejo de rutas, operaciones con archivos, generación de URLs, etc.
 """
 
 import os
@@ -25,41 +25,41 @@ from .constants import (
 
 def get_category_url(category: str) -> str:
     """
-    根據類別名稱生成 SlideShare URL
-    
+    Genera la URL de SlideShare a partir del nombre de la categoría
+
     Args:
-        category: 類別名稱
-        
+        category: nombre de la categoría
+
     Returns:
-        完整的 SlideShare 類別 URL
+        URL completa de la categoría en SlideShare
     """
     return SLIDESHARE_CATEGORY_URL_TEMPLATE.format(category=category)
 
 
-def generate_output_path(category: str, section: str, num: int, 
-                        window_num: Optional[int] = None, 
+def generate_output_path(category: str, section: str, num: int,
+                        window_num: Optional[int] = None,
                         headless: bool = False) -> str:
     """
-    生成詳細的輸出路徑
-    
-    格式：output/{YYYY-MM-DD}_{HH-MM-SS}_category={category}_section={section}_num={num}[_window={window_num}][_headless]/
-    
+    Genera la ruta de salida detallada
+
+    Formato: output/{YYYY-MM-DD}_{HH-MM-SS}_category={category}_section={section}_num={num}[_window={window_num}][_headless]/
+
     Args:
-        category: 類別名稱
-        section: 區塊類型
-        num: 爬取數量
-        window_num: 並行視窗數（可選）
-        headless: 是否無頭模式
-        
+        category: nombre de la categoría
+        section: tipo de sección
+        num: cantidad a extraer
+        window_num: número de ventanas en paralelo (opcional)
+        headless: si se usa modo sin interfaz
+
     Returns:
-        完整的輸出路徑
+        ruta de salida completa
     """
-    # 生成時間戳
+    # Generar la marca de tiempo
     now = datetime.now()
     date_str = now.strftime(DATE_FORMAT)
     time_str = now.strftime(TIME_FORMAT)
-    
-    # 基本路徑組件
+
+    # Componentes básicos de la ruta
     path_components = [
         PATH_FORMAT_TEMPLATE.format(
             date=date_str,
@@ -69,57 +69,57 @@ def generate_output_path(category: str, section: str, num: int,
             num=num
         )
     ]
-    
-    # 添加可選組件
+
+    # Añadir componentes opcionales
     if window_num is not None and window_num > 1:
         path_components.append(PATH_OPTIONAL_COMPONENTS["window"].format(window_num=window_num))
-    
+
     if headless:
         path_components.append(PATH_OPTIONAL_COMPONENTS["headless"])
-    
-    # 組合路徑
+
+    # Componer la ruta
     folder_name = "_".join(path_components)
     return os.path.join(OUTPUT_BASE_DIR, folder_name)
 
 
 def save_scrape_info(output_dir: str, parameters: Dict, results: Dict) -> None:
     """
-    儲存爬取資訊到 JSON 檔案
-    
+    Guarda la información de la extracción en un archivo JSON
+
     Args:
-        output_dir: 輸出目錄
-        parameters: 爬取參數
-        results: 爬取結果
+        output_dir: directorio de salida
+        parameters: parámetros de la extracción
+        results: resultados de la extracción
     """
     try:
-        # 確保目錄存在
+        # Asegurar que el directorio existe
         ensure_directory_exists(output_dir)
-        
-        # 準備資訊
+
+        # Preparar la información
         scrape_info = {
             "timestamp": datetime.now().strftime(TIMESTAMP_FORMAT),
             "parameters": parameters,
             "results": results,
             "system_info": get_system_info()
         }
-        
-        # 儲存到檔案
+
+        # Guardar en el archivo
         info_file = os.path.join(output_dir, SCRAPE_INFO_FILENAME)
         with open(info_file, 'w', encoding='utf-8') as f:
             json.dump(scrape_info, f, indent=2, ensure_ascii=False)
-        
-        print(f"📄 爬取資訊已儲存至：{info_file}")
-        
+
+        print(f"📄 Información de la extracción guardada en: {info_file}")
+
     except Exception as e:
-        print(f"⚠️  儲存爬取資訊時發生錯誤：{e}")
+        print(f"⚠️  Error al guardar la información de la extracción: {e}")
 
 
 def get_system_info() -> Dict[str, str]:
     """
-    獲取系統資訊
-    
+    Obtiene información del sistema
+
     Returns:
-        包含系統資訊的字典
+        diccionario con la información del sistema
     """
     return {
         "python_version": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
@@ -130,142 +130,142 @@ def get_system_info() -> Dict[str, str]:
 
 def ensure_directory_exists(directory: str) -> None:
     """
-    確保目錄存在，如果不存在則創建
-    
+    Asegura que el directorio exista; si no existe, lo crea
+
     Args:
-        directory: 目錄路徑
+        directory: ruta del directorio
     """
     if not os.path.exists(directory):
         os.makedirs(directory)
 
 
-def move_files_to_output_path(source_dir: str, target_dir: str, 
+def move_files_to_output_path(source_dir: str, target_dir: str,
                              file_pattern: str = None) -> List[str]:
     """
-    將檔案從來源目錄移動到目標目錄
-    
+    Mueve archivos del directorio de origen al directorio de destino
+
     Args:
-        source_dir: 來源目錄
-        target_dir: 目標目錄
-        file_pattern: 檔案模式（可選）
-        
+        source_dir: directorio de origen
+        target_dir: directorio de destino
+        file_pattern: patrón de archivo (opcional)
+
     Returns:
-        成功移動的檔案列表
+        lista de archivos movidos correctamente
     """
     moved_files = []
-    
+
     if not os.path.exists(source_dir):
         return moved_files
-    
-    # 確保目標目錄存在
+
+    # Asegurar que el directorio de destino existe
     ensure_directory_exists(target_dir)
-    
-    # 移動檔案
+
+    # Mover archivos
     for filename in os.listdir(source_dir):
         if file_pattern and not filename.endswith(file_pattern):
             continue
-            
+
         source_path = os.path.join(source_dir, filename)
         target_path = os.path.join(target_dir, filename)
-        
+
         try:
             os.rename(source_path, target_path)
             moved_files.append(filename)
         except Exception as e:
-            print(f"⚠️  移動檔案 {filename} 時發生錯誤：{e}")
-    
+            print(f"⚠️  Error al mover el archivo {filename}: {e}")
+
     return moved_files
 
 
 def count_csv_data(filepath: str) -> int:
     """
-    計算 CSV 檔案的資料筆數（扣除標題行）
-    
+    Cuenta las filas de datos de un CSV (sin contar la cabecera)
+
     Args:
-        filepath: CSV 檔案路徑
-        
+        filepath: ruta del archivo CSV
+
     Returns:
-        資料筆數
+        número de filas de datos
     """
     try:
         with open(filepath, 'r', encoding='utf-8-sig') as f:
-            return sum(1 for _ in f) - 1  # 扣除標題行
+            return sum(1 for _ in f) - 1  # Descontar la fila de cabecera
     except Exception:
         return 0
 
 
 def find_latest_files_by_pattern(directory: str, pattern: str) -> List[str]:
     """
-    根據模式找到最新的檔案
-    
+    Busca los archivos más recientes que coincidan con un patrón
+
     Args:
-        directory: 搜尋目錄
-        pattern: 檔案模式
-        
+        directory: directorio de búsqueda
+        pattern: patrón de archivo
+
     Returns:
-        符合模式的檔案列表（按修改時間排序）
+        lista de archivos que coinciden (ordenados por fecha de modificación)
     """
     if not os.path.exists(directory):
         return []
-    
+
     matching_files = []
     for filename in os.listdir(directory):
         if filename.endswith(pattern):
             filepath = os.path.join(directory, filename)
             mtime = os.path.getmtime(filepath)
             matching_files.append((filename, mtime))
-    
-    # 按修改時間排序（最新的在前）
+
+    # Ordenar por fecha de modificación (los más recientes primero)
     matching_files.sort(key=lambda x: x[1], reverse=True)
-    
+
     return [filename for filename, _ in matching_files]
 
 
 def format_execution_time(seconds: float) -> str:
     """
-    格式化執行時間
-    
+    Da formato al tiempo de ejecución
+
     Args:
-        seconds: 秒數
-        
+        seconds: segundos
+
     Returns:
-        格式化的時間字串
+        texto con el tiempo formateado
     """
     if seconds < 60:
-        return f"{seconds:.1f} 秒"
+        return f"{seconds:.1f} s"
     elif seconds < 3600:
         minutes = seconds // 60
         remaining_seconds = seconds % 60
-        return f"{int(minutes)} 分 {remaining_seconds:.1f} 秒"
+        return f"{int(minutes)} min {remaining_seconds:.1f} s"
     else:
         hours = seconds // 3600
         remaining_minutes = (seconds % 3600) // 60
-        return f"{int(hours)} 小時 {int(remaining_minutes)} 分"
+        return f"{int(hours)} h {int(remaining_minutes)} min"
 
 
 def validate_category(category: str, supported_categories: List[str]) -> bool:
     """
-    驗證類別是否支援
-    
+    Verifica si la categoría está soportada
+
     Args:
-        category: 類別名稱
-        supported_categories: 支援的類別列表
-        
+        category: nombre de la categoría
+        supported_categories: lista de categorías soportadas
+
     Returns:
-        是否支援
+        si está soportada
     """
     return category == "all" or category in supported_categories
 
 
 def validate_section(section: str, supported_sections: List[str]) -> bool:
     """
-    驗證區塊類型是否支援
-    
+    Verifica si el tipo de sección está soportado
+
     Args:
-        section: 區塊類型
-        supported_sections: 支援的區塊類型列表
-        
+        section: tipo de sección
+        supported_sections: lista de tipos de sección soportados
+
     Returns:
-        是否支援
+        si está soportado
     """
     return section == "all" or section in supported_sections

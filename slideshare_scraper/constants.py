@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-SlideShare 爬蟲常數定義
+Definición de constantes del extractor de SlideShare
 
-包含所有支援的類別、區塊類型和其他常數定義。
+Contiene todas las categorías y tipos de sección soportados, y otras constantes.
 """
 
-# 支援的類別清單
+# Lista de categorías soportadas
 SUPPORTED_CATEGORIES = [
     "business",
-    "mobile", 
+    "mobile",
     "social-media",
     "marketing",
     "technology",
@@ -48,21 +48,21 @@ SUPPORTED_CATEGORIES = [
     "lifestyle"
 ]
 
-# 支援的區塊類型
+# Tipos de sección soportados
 SUPPORTED_SECTIONS = [
     "featured",
-    "popular", 
+    "popular",
     "new"
 ]
 
-# 區塊類型對應的模式字串
+# Texto que identifica cada tipo de sección en la página
 SECTION_PATTERNS = {
     "featured": "Featured in",
-    "popular": "Most popular in", 
+    "popular": "Most popular in",
     "new": "New in"
 }
 
-# 預設設定
+# Configuración predeterminada
 DEFAULT_SETTINGS = {
     "download_num": 100,
     "window_num": 10,
@@ -72,47 +72,47 @@ DEFAULT_SETTINGS = {
     "retry_delay_range": (5, 15)
 }
 
-# SlideShare 基礎 URL
+# URL base de SlideShare
 SLIDESHARE_BASE_URL = "https://www.slideshare.net"
 SLIDESHARE_CATEGORY_URL_TEMPLATE = f"{SLIDESHARE_BASE_URL}/category/{{category}}"
 
-# 輸出相關常數
+# Constantes de salida
 OUTPUT_BASE_DIR = "output_url"
 SCRAPE_INFO_FILENAME = "scrape_info.json"
 
-# 檔案路徑格式
+# Formato de la ruta de archivos
 PATH_FORMAT_TEMPLATE = "{date}_{time}_category={category}_section={section}_num={num}"
 PATH_OPTIONAL_COMPONENTS = {
     "window": "window={window_num}",
     "headless": "headless"
 }
 
-# 日期時間格式
+# Formatos de fecha y hora
 DATE_FORMAT = "%Y-%m-%d"
 TIME_FORMAT = "%H-%M-%S"
 TIMESTAMP_FORMAT = "%Y-%m-%dT%H:%M:%S"
 
-# CSV 相關常數
-CSV_FIELDS = ["編號", "標題", "連結"]
+# Constantes del CSV
+CSV_FIELDS = ["Número", "Título", "Enlace"]
 CSV_ENCODING = "utf-8-sig"
 CSV_DELIMITER = ","
 
-# 日誌相關常數
+# Constantes del log
 LOG_FORMAT = "%(asctime)s - %(levelname)s - %(message)s"
 LOG_LEVEL = "INFO"
 LOG_FILENAME = "slideshare_scraper.log"
 
-# 瀏覽器相關常數
+# Constantes del navegador
 BROWSER_TYPES = ["chrome", "edge"]
 DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
 DEFAULT_WINDOW_SIZE = "1920,1080"
 
-# 錯誤處理常數
+# Constantes de manejo de errores
 MAX_CONSECUTIVE_ERRORS = 3
 CONNECTION_TIMEOUT = 30
 PAGE_LOAD_TIMEOUT = 60
 
-# 驗證常數
+# Constantes de validación
 MIN_TITLE_LENGTH = 5
 MAX_TITLE_LENGTH = 500
 REQUIRED_URL_PARTS = ["slideshare.net"]

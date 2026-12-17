@@ -1,7 +1,7 @@
 """
-SlideShare 簡報下載工具 - 下載邏輯模組
+Herramienta de descarga de presentaciones de SlideShare - Módulo de lógica de descarga
 
-負責執行實際的下載操作。
+Se encarga de ejecutar las operaciones de descarga propiamente dichas.
 """
 
 import os
@@ -9,26 +9,26 @@ import sys
 
 
 class SlideDownloader:
-    """簡報下載器"""
-    
+    """Descargador de presentaciones"""
+
     def __init__(self, slideshare_downloader):
-        """初始化下載器
-        
+        """Inicializa el descargador
+
         Args:
-            slideshare_downloader: SlideShareDownloader 實例
+            slideshare_downloader: instancia de SlideShareDownloader
         """
         self.downloader = slideshare_downloader
-    
+
     def execute_download(self, args):
-        """執行下載操作
-        
+        """Ejecuta la operación de descarga
+
         Args:
-            args: 解析後的命令列參數
-            
+            args: argumentos de línea de comandos ya analizados
+
         Returns:
-            dict: 下載結果
+            dict: resultado de la descarga
         """
-        # 根據參數選擇下載方式
+        # Elegir la forma de descarga según los argumentos
         if args.csv_file:
             return self._download_from_csv_file(args)
         elif args.folder:
@@ -36,74 +36,74 @@ class SlideDownloader:
         elif args.from_latest:
             return self._download_from_latest(args)
         else:
-            # 這種情況理論上不應該發生，因為參數驗證應該確保至少有一個選項被選中
-            print("❌ 錯誤：未指定有效的下載來源")
+            # En teoría esto no debería ocurrir, porque la validación de argumentos garantiza que se elija al menos una opción
+            print("❌ Error: no se especificó una fuente de descarga válida")
             sys.exit(1)
-    
+
     def _download_from_csv_file(self, args):
-        """從 CSV 檔案下載
+        """Descarga desde un archivo CSV
 
         Args:
-            args: 解析後的命令列參數
+            args: argumentos de línea de comandos ya analizados
 
         Returns:
-            dict: 下載結果
+            dict: resultado de la descarga
         """
-        print(f"📄 從 CSV 檔案下載：{args.csv_file}")
+        print(f"📄 Descargando desde el archivo CSV: {args.csv_file}")
 
-        # 如果沒有指定輸出目錄，根據 CSV 檔案路徑自動創建對應的時間戳目錄
+        # Si no se indicó directorio de salida, se crea automáticamente el directorio con marca de tiempo correspondiente a la ruta del CSV
         output_dir = args.output_dir
         if not output_dir:
-            # 從 CSV 檔案路徑中提取時間戳目錄名稱和 CSV 檔案名稱
+            # Extraer de la ruta del CSV el nombre del directorio con marca de tiempo y el nombre del archivo CSV
             csv_path = os.path.normpath(args.csv_file)
             path_parts = csv_path.split(os.sep)
 
-            # 查找 output_url 後面的時間戳目錄
+            # Buscar el directorio con marca de tiempo que sigue a output_url
             timestamp_dir = None
             csv_filename = None
             for i, part in enumerate(path_parts):
                 if part == "output_url" and i + 1 < len(path_parts):
                     timestamp_dir = path_parts[i + 1]
-                    # 獲取 CSV 檔案名稱（去掉 .csv 副檔名）
+                    # Obtener el nombre del archivo CSV (sin la extensión .csv)
                     if i + 2 < len(path_parts):
                         csv_filename = os.path.splitext(path_parts[i + 2])[0]
                     break
 
             if timestamp_dir:
                 if csv_filename:
-                    # 創建：output_files/時間戳目錄/CSV檔案名稱/
+                    # Crear: output_files/directorio_con_marca_de_tiempo/nombre_del_CSV/
                     output_dir = os.path.join("output_files", timestamp_dir, csv_filename)
-                    print(f"📁 自動設置輸出目錄：{output_dir}")
+                    print(f"📁 Directorio de salida asignado automáticamente: {output_dir}")
                 else:
-                    # 只有時間戳目錄
+                    # Solo el directorio con marca de tiempo
                     output_dir = os.path.join("output_files", timestamp_dir)
-                    print(f"📁 自動設置輸出目錄：{output_dir}")
+                    print(f"📁 Directorio de salida asignado automáticamente: {output_dir}")
             else:
                 output_dir = "output_files"
-                print(f"📁 使用預設輸出目錄：{output_dir}")
+                print(f"📁 Usando el directorio de salida predeterminado: {output_dir}")
 
         return self.downloader.download_from_csv_file(args.csv_file, output_dir)
-    
+
     def _download_from_folder(self, args):
-        """從時間戳目錄下載
-        
+        """Descarga desde un directorio con marca de tiempo
+
         Args:
-            args: 解析後的命令列參數
-            
+            args: argumentos de línea de comandos ya analizados
+
         Returns:
-            dict: 下載結果
+            dict: resultado de la descarga
         """
         folder_path = os.path.join("output_url", args.folder)
-        print(f"📁 從時間戳目錄下載：{args.folder}")
-        
-        if args.category:
-            print(f"🏷️  類別過濾：{args.category}")
-        if args.section:
-            print(f"📋 區塊過濾：{args.section}")
+        print(f"📁 Descargando desde el directorio con marca de tiempo: {args.folder}")
 
-        # 創建對應的輸出目錄
+        if args.category:
+            print(f"🏷️  Filtro de categoría: {args.category}")
+        if args.section:
+            print(f"📋 Filtro de sección: {args.section}")
+
+        # Crear el directorio de salida correspondiente
         output_dir = args.output_dir or os.path.join("output_files", args.folder)
-        
+
         return self.downloader.download_from_directory(
             folder_path,
             output_dir,
@@ -111,22 +111,22 @@ class SlideDownloader:
             category_filter=args.category,
             section_filter=args.section
         )
-    
+
     def _download_from_latest(self, args):
-        """從最新的 output_url 目錄下載
-        
+        """Descarga desde el directorio más reciente de output_url
+
         Args:
-            args: 解析後的命令列參數
-            
+            args: argumentos de línea de comandos ya analizados
+
         Returns:
-            dict: 下載結果
+            dict: resultado de la descarga
         """
-        print("📅 從最新的 output_url 目錄下載")
-        
+        print("📅 Descargando desde el directorio más reciente de output_url")
+
         if args.category:
-            print(f"🏷️  類別過濾：{args.category}")
+            print(f"🏷️  Filtro de categoría: {args.category}")
         if args.section:
-            print(f"📋 區塊過濾：{args.section}")
+            print(f"📋 Filtro de sección: {args.section}")
 
         return self.downloader.download_from_url_directory(
             "output_url",

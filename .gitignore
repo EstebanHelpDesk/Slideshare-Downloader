@@ -1,0 +1,13 @@
+# Python compilado
+__pycache__/
+*.py[cod]
+
+# Resultados y logs generados por la herramienta
+output_url/
+output_files/
+screenshots/
+*.log
+
+# Entornos virtuales
+.venv/
+venv/

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-SlideShare 爬蟲模組
+Módulo extractor de SlideShare
 
-這個模組提供了完整的 SlideShare 爬取功能，包括：
-- 單一和並行爬取模式
-- 多類別和多區塊類型支援
-- 智慧重試機制
-- 詳細的輸出路徑管理
+Este módulo ofrece todas las funciones para extraer datos de SlideShare, incluyendo:
+- Modos de extracción individual y en paralelo
+- Soporte para varias categorías y tipos de sección
+- Reintentos inteligentes
+- Gestión detallada de las rutas de salida
 
-主要組件：
-- scraper: 核心爬蟲類別
-- parallel: 並行處理功能
-- utils: 工具函數
-- constants: 常數定義
-- cli: 命令列介面
+Componentes principales:
+- scraper: clase principal del extractor
+- parallel: procesamiento en paralelo
+- utils: funciones auxiliares
+- constants: definición de constantes
+- cli: interfaz de línea de comandos
 """
 
 from .scraper import SlideShareScraper
@@ -28,26 +28,26 @@ __author__ = "SlideShare Scraper Team"
 __email__ = "support@slideshare-scraper.com"
 
 __all__ = [
-    # 核心類別
+    # Clases principales
     "SlideShareScraper",
     "SlideShareDownloader",
 
-    # 常數
+    # Constantes
     "SUPPORTED_CATEGORIES",
     "SUPPORTED_SECTIONS",
 
-    # 工具函數
+    # Funciones auxiliares
     "get_category_url",
     "generate_output_path",
     "save_scrape_info",
 
-    # 並行處理
+    # Procesamiento en paralelo
     "execute_parallel_tasks",
     "execute_single_task",
     "warmup_webdriver",
     "retry_failed_tasks",
 
-    # 命令列介面
+    # Interfaz de línea de comandos
     "parse_arguments",
     "main",
 ]

@@ -1,7 +1,7 @@
 """
-SlideShare 簡報下載工具 - 模組入口點
+Herramienta de descarga de presentaciones de SlideShare - Punto de entrada del módulo
 
-允許使用 python -m slide_downloader 執行套件。
+Permite ejecutar el paquete con: python -m slide_downloader
 """
 
 from .cli import main

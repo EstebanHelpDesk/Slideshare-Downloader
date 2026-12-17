@@ -1,53 +1,52 @@
 #!/usr/bin/env python3
 """
-SlideShare 簡報下載工具 - 步驟2：下載簡報圖片
+Herramienta de descarga de presentaciones de SlideShare - Paso 2: descargar las imágenes
 
-這是 SlideShare 下載工具的第二步，負責讀取步驟1產生的 CSV 檔案，
-並下載每個簡報的所有投影片圖片。
+Este es el segundo paso de la herramienta de descarga de SlideShare. Lee el archivo CSV
+generado en el paso 1 y descarga todas las imágenes de diapositivas de cada presentación.
 
-功能特點：
-- 自動圖片格式轉換（WebP → JPEG）
-- 智慧檔案命名和目錄整理
-- 並行下載模式（多執行緒）
-- 斷點續傳和錯誤重試
-- 靈活的輸入來源選擇
+Características:
+- Conversión automática de formato de imagen (WebP → JPEG)
+- Nombres de archivo inteligentes y organización en carpetas
+- Modo de descarga en paralelo (multihilo)
+- Reanudación de descargas y reintentos ante errores
+- Selección flexible de la fuente de entrada
 
-使用前提：
-需要先執行 1_get_urls.py 爬取 SlideShare URL 清單
+Requisito previo:
+Primero debe ejecutar 1_get_urls.py para obtener la lista de URLs de SlideShare
 
-基本使用範例：
-    # 從最新的爬取結果下載
+Ejemplos de uso básico:
+    # Descargar a partir del resultado de extracción más reciente
     python 2_download_slide.py --from-latest
 
-    # 從指定時間戳目錄下載
+    # Descargar desde un directorio con marca de tiempo específico
     python 2_download_slide.py --folder "2025-06-23_12-30-45_category=business_section=featured_num=50_headless"
 
-    # 從單一 CSV 檔案下載
+    # Descargar desde un único archivo CSV
     python 2_download_slide.py --csv-file "output_url/folder_name/Business_Featured.csv"
 
-進階使用範例：
-    # 並行下載（3個工作執行緒）
+Ejemplos avanzados:
+    # Descarga en paralelo (3 hilos de trabajo)
     python 2_download_slide.py --from-latest -p 3
 
-    # 顯示瀏覽器模式（用於監控和除錯）
+    # Modo con navegador visible (para supervisar y depurar)
     python 2_download_slide.py --from-latest
 
-    # 自訂下載延遲和重試次數
+    # Personalizar la espera entre descargas y el número de reintentos
     python 2_download_slide.py --from-latest -d 2.0 -r 5
 
-    # 過濾特定類別和區塊
+    # Filtrar por categoría y sección específicas
     python 2_download_slide.py --from-latest -c business -s featured
 
-完整工作流程範例：
-    # 步驟1：爬取 URL
+Ejemplo de flujo de trabajo completo:
+    # Paso 1: extraer URLs
     python 1_get_urls.py -c technology -s popular -n 30 --headless
 
-    # 步驟2：下載簡報圖片
+    # Paso 2: descargar las imágenes de las presentaciones
     python 2_download_slide.py --from-latest -p 2
 
-更多詳細說明請參考：
-- README.md - 完整使用說明
-- WORKFLOW_GUIDE.md - 詳細工作流程指南
+Para más detalles consulte:
+- README.md - Guía de uso completa
 """
 
 from slide_downloader import main

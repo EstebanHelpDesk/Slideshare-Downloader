@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-SlideShare 簡報下載工具 - 命令列介面
+Herramienta de descarga de presentaciones de SlideShare - Interfaz de línea de comandos
 
-根據 CSV 檔案中的 URL 連結，下載每個簡報的所有投影片圖片。
+Descarga todas las imágenes de diapositivas de cada presentación según los enlaces del archivo CSV.
 """
 
 import argparse
@@ -14,105 +14,105 @@ from .processor import ResultProcessor
 
 
 def parse_arguments():
-    """解析命令列參數"""
+    """Analiza los argumentos de línea de comandos"""
     parser = argparse.ArgumentParser(
-        description="SlideShare 簡報圖片下載工具",
+        description="Herramienta de descarga de imágenes de presentaciones de SlideShare",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-使用範例：
-  # 從指定時間戳目錄下載（推薦方式）
+Ejemplos de uso:
+  # Descargar desde un directorio con marca de tiempo (forma recomendada)
   python 2_download_slide.py --folder "2025-06-23_02-34-27_category=business_section=featured_num=3_headless"
 
-  # 從單一 CSV 檔案下載
+  # Descargar desde un único archivo CSV
   python 2_download_slide.py --csv-file output_url/2025-06-23_01-13-35_category=all_section=all_num=100_window=30/Business_Featured.csv
 
-  # 從最新的 output_url 目錄下載
+  # Descargar desde el directorio más reciente de output_url
   python 2_download_slide.py --from-latest
 
-  # 下載特定類別
+  # Descargar una categoría específica
   python 2_download_slide.py --from-latest -c business
 
-  # 下載特定區塊類型
+  # Descargar un tipo de sección específico
   python 2_download_slide.py --from-latest -s featured
 
-  # 使用無頭模式
+  # Usar modo sin interfaz (headless)
   python 2_download_slide.py --folder "folder_name" --headless
 
-  # 使用多執行緒並行下載（3個工作執行緒）
+  # Descarga en paralelo con varios hilos (3 hilos de trabajo)
   python 2_download_slide.py --folder "folder_name" -p 3
         """
     )
 
-    # 輸入來源選項（互斥）
+    # Opciones de fuente de entrada (mutuamente excluyentes)
     source_group = parser.add_mutually_exclusive_group(required=True)
     source_group.add_argument(
         "--csv-file",
-        help="指定單一 CSV 檔案路徑"
+        help="Ruta de un único archivo CSV"
     )
     source_group.add_argument(
         "--folder",
-        help="指定時間戳目錄名稱（例如：2025-06-23_02-34-27_category=business_section=featured_num=3_headless）"
+        help="Nombre del directorio con marca de tiempo (ej.: 2025-06-23_02-34-27_category=business_section=featured_num=3_headless)"
     )
     source_group.add_argument(
         "--from-latest",
         action="store_true",
-        help="從最新的 output_url 目錄下載"
+        help="Descargar desde el directorio más reciente de output_url"
     )
 
-    # 過濾選項
+    # Opciones de filtrado
     parser.add_argument(
         "-c", "--category",
-        help="類別過濾器（與 --from-latest 或 --folder 一起使用）"
+        help="Filtro de categoría (se usa junto con --from-latest o --folder)"
     )
     parser.add_argument(
         "-s", "--section",
-        help="區塊過濾器（與 --from-latest 或 --folder 一起使用）"
+        help="Filtro de sección (se usa junto con --from-latest o --folder)"
     )
 
-    # 輸出選項
+    # Opciones de salida
     parser.add_argument(
         "-o", "--output-dir",
-        help="指定輸出目錄（預設：output_files）"
+        help="Directorio de salida (predeterminado: output_files)"
     )
 
-    # 下載選項
+    # Opciones de descarga
     parser.add_argument(
         "--headless",
         action="store_true",
-        help="使用無頭模式運行（不顯示瀏覽器視窗）"
+        help="Ejecutar en modo sin interfaz (no muestra la ventana del navegador)"
     )
     parser.add_argument(
         "-d", "--delay",
         type=float,
         default=1.0,
-        help="下載間隔時間（秒，預設：1.0）"
+        help="Intervalo entre descargas (segundos, predeterminado: 1.0)"
     )
     parser.add_argument(
         "-r", "--max-retries",
         type=int,
         default=3,
-        help="最大重試次數（預設：3）"
+        help="Número máximo de reintentos (predeterminado: 3)"
     )
     parser.add_argument(
         "-p", "--parallel",
         type=int,
         default=1,
-        help="並行工作執行緒數量（預設：1）"
+        help="Número de hilos de trabajo en paralelo (predeterminado: 1)"
     )
 
     return parser.parse_args()
 
 
 def main():
-    """主函數"""
+    """Función principal"""
     args = parse_arguments()
-    
-    # 驗證參數
+
+    # Validar argumentos
     validator = ArgumentValidator()
     if not validator.validate(args):
         sys.exit(1)
-    
-    # 創建下載器
+
+    # Crear el descargador
     downloader = SlideShareDownloader(
         headless=args.headless,
         download_delay=args.delay,
@@ -120,27 +120,27 @@ def main():
         parallel_workers=args.parallel
     )
 
-    print("🚀 開始下載 SlideShare 簡報...")
-    print(f"💡 模式：{'無頭模式' if args.headless else '顯示瀏覽器'}")
-    print(f"⏱️  下載間隔：{args.delay} 秒")
-    print(f"🔄 最大重試：{args.max_retries} 次")
-    print(f"🔀 並行執行緒：{args.parallel} 個")
-    
+    print("🚀 Iniciando la descarga de presentaciones de SlideShare...")
+    print(f"💡 Modo: {'sin interfaz (headless)' if args.headless else 'navegador visible'}")
+    print(f"⏱️  Intervalo de descarga: {args.delay} segundos")
+    print(f"🔄 Reintentos máximos: {args.max_retries}")
+    print(f"🔀 Hilos en paralelo: {args.parallel}")
+
     try:
-        # 執行下載
+        # Ejecutar la descarga
         from .downloader import SlideDownloader
         slide_downloader = SlideDownloader(downloader)
         results = slide_downloader.execute_download(args)
-        
-        # 處理結果
+
+        # Procesar los resultados
         processor = ResultProcessor(downloader)
         processor.process_results(results)
-        
+
     except KeyboardInterrupt:
-        print("\n⏹️  用戶中斷下載")
+        print("\n⏹️  Descarga interrumpida por el usuario")
         sys.exit(1)
     except Exception as e:
-        print(f"\n❌ 下載過程中發生錯誤：{e}")
+        print(f"\n❌ Ocurrió un error durante la descarga: {e}")
         sys.exit(1)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-SlideShare 下載工具快速開始腳本
+Script de inicio rápido de la herramienta de descarga de SlideShare
 
-這個腳本提供了一個簡單的互動式介面，讓新用戶可以快速開始使用 SlideShare 下載工具。
+Este script ofrece una interfaz interactiva sencilla para que los usuarios nuevos empiecen a usar la herramienta.
 """
 
 import os
@@ -12,81 +12,81 @@ from datetime import datetime
 
 
 def print_header():
-    """顯示標題"""
+    """Muestra el encabezado"""
     print("=" * 70)
-    print("🚀 SlideShare 下載工具 - 快速開始")
+    print("🚀 Herramienta de descarga de SlideShare - Inicio rápido")
     print("=" * 70)
-    print("這個工具可以幫您從 SlideShare 下載簡報圖片")
-    print("工作流程：1️⃣ 爬取 URL → 2️⃣ 下載圖片")
+    print("Esta herramienta le ayuda a descargar las imágenes de presentaciones de SlideShare")
+    print("Flujo de trabajo: 1️⃣ extraer URLs → 2️⃣ descargar imágenes")
     print("=" * 70)
 
 
 def check_requirements():
-    """檢查基本需求"""
-    print("\n🔍 檢查系統需求...")
-    
-    # 檢查 Python 版本
+    """Comprueba los requisitos básicos"""
+    print("\n🔍 Comprobando requisitos del sistema...")
+
+    # Comprobar la versión de Python
     if sys.version_info < (3, 8):
-        print("❌ Python 版本過低，需要 Python 3.8+")
+        print("❌ Versión de Python demasiado antigua; se necesita Python 3.8+")
         return False
     else:
-        print(f"✅ Python 版本：{sys.version.split()[0]}")
-    
-    # 檢查依賴檔案
+        print(f"✅ Versión de Python: {sys.version.split()[0]}")
+
+    # Comprobar el archivo de dependencias
     if not os.path.exists("requirements.txt"):
-        print("❌ 找不到 requirements.txt 檔案")
+        print("❌ No se encontró el archivo requirements.txt")
         return False
     else:
-        print("✅ 找到 requirements.txt 檔案")
-    
-    # 檢查核心檔案
+        print("✅ Archivo requirements.txt encontrado")
+
+    # Comprobar los archivos principales
     if not os.path.exists("1_get_urls.py"):
-        print("❌ 找不到 1_get_urls.py 檔案")
+        print("❌ No se encontró el archivo 1_get_urls.py")
         return False
     else:
-        print("✅ 找到 1_get_urls.py 檔案")
-    
+        print("✅ Archivo 1_get_urls.py encontrado")
+
     if not os.path.exists("2_download_slide.py"):
-        print("❌ 找不到 2_download_slide.py 檔案")
+        print("❌ No se encontró el archivo 2_download_slide.py")
         return False
     else:
-        print("✅ 找到 2_download_slide.py 檔案")
-    
+        print("✅ Archivo 2_download_slide.py encontrado")
+
     return True
 
 
 def install_dependencies():
-    """安裝依賴"""
-    print("\n📦 安裝依賴套件...")
+    """Instala las dependencias"""
+    print("\n📦 Instalando paquetes de dependencias...")
     try:
-        result = subprocess.run([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"], 
+        result = subprocess.run([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"],
                               capture_output=True, text=True)
         if result.returncode == 0:
-            print("✅ 依賴套件安裝成功")
+            print("✅ Dependencias instaladas correctamente")
             return True
         else:
-            print(f"❌ 依賴套件安裝失敗：{result.stderr}")
+            print(f"❌ Falló la instalación de dependencias: {result.stderr}")
             return False
     except Exception as e:
-        print(f"❌ 安裝過程中發生錯誤：{e}")
+        print(f"❌ Ocurrió un error durante la instalación: {e}")
         return False
 
 
 def get_user_preferences():
-    """獲取用戶偏好設定"""
-    print("\n⚙️ 設定爬取參數")
+    """Obtiene las preferencias del usuario"""
+    print("\n⚙️ Configurar parámetros de extracción")
     print("-" * 30)
-    
-    # 選擇類別
-    print("📂 選擇要爬取的類別：")
-    print("1. business (商業)")
-    print("2. technology (技術)")
-    print("3. design (設計)")
-    print("4. education (教育)")
-    print("5. marketing (行銷)")
-    
+
+    # Elegir categoría
+    print("📂 Elija la categoría a extraer:")
+    print("1. business (negocios)")
+    print("2. technology (tecnología)")
+    print("3. design (diseño)")
+    print("4. education (educación)")
+    print("5. marketing (marketing)")
+
     while True:
-        choice = input("請選擇 (1-5，預設為1): ").strip()
+        choice = input("Elija (1-5, predeterminado 1): ").strip()
         if choice == "" or choice == "1":
             category = "business"
             break
@@ -103,16 +103,16 @@ def get_user_preferences():
             category = "marketing"
             break
         else:
-            print("❌ 無效選擇，請重新輸入")
-    
-    # 選擇區塊類型
-    print(f"\n📋 選擇 {category} 類別的區塊類型：")
-    print("1. featured (精選)")
-    print("2. popular (熱門)")
-    print("3. new (最新)")
-    
+            print("❌ Opción no válida, inténtelo de nuevo")
+
+    # Elegir tipo de sección
+    print(f"\n📋 Elija el tipo de sección de la categoría {category}:")
+    print("1. featured (destacados)")
+    print("2. popular (populares)")
+    print("3. new (nuevos)")
+
     while True:
-        choice = input("請選擇 (1-3，預設為1): ").strip()
+        choice = input("Elija (1-3, predeterminado 1): ").strip()
         if choice == "" or choice == "1":
             section = "featured"
             break
@@ -123,11 +123,11 @@ def get_user_preferences():
             section = "new"
             break
         else:
-            print("❌ 無效選擇，請重新輸入")
-    
-    # 選擇數量
+            print("❌ Opción no válida, inténtelo de nuevo")
+
+    # Elegir cantidad
     while True:
-        num_input = input("\n📊 要爬取多少筆資料？(預設為10): ").strip()
+        num_input = input("\n📊 ¿Cuántos elementos desea extraer? (predeterminado 10): ").strip()
         if num_input == "":
             num = 10
             break
@@ -136,14 +136,14 @@ def get_user_preferences():
             if 1 <= num <= 100:
                 break
             else:
-                print("❌ 數量必須在 1-100 之間")
+                print("❌ La cantidad debe estar entre 1 y 100")
         except ValueError:
-            print("❌ 請輸入有效的數字")
-    
-    # 選擇是否顯示瀏覽器
-    show_browser = input("\n🖥️ 是否顯示瀏覽器視窗？(y/n，預設為n): ").strip().lower()
+            print("❌ Introduzca un número válido")
+
+    # Elegir si se muestra el navegador
+    show_browser = input("\n🖥️ ¿Mostrar la ventana del navegador? (y/n, predeterminado n): ").strip().lower()
     headless = show_browser != "y"
-    
+
     return {
         "category": category,
         "section": section,
@@ -153,138 +153,137 @@ def get_user_preferences():
 
 
 def run_step1(params):
-    """執行步驟1：爬取 URL"""
+    """Ejecuta el paso 1: extraer URLs"""
     print("\n" + "="*50)
-    print("🔍 步驟1：爬取 SlideShare URL")
+    print("🔍 Paso 1: extraer URLs de SlideShare")
     print("="*50)
-    
+
     headless_flag = "--headless" if params["headless"] else ""
     command = f'python 1_get_urls.py -c {params["category"]} -s {params["section"]} -n {params["num"]} {headless_flag}'
-    
-    print(f"執行命令：{command}")
+
+    print(f"Ejecutando: {command}")
     print("-" * 50)
-    
+
     try:
         result = subprocess.run(command, shell=True)
         if result.returncode == 0:
-            print("✅ 步驟1完成：URL 爬取成功")
+            print("✅ Paso 1 completado: URLs extraídas correctamente")
             return True
         else:
-            print("❌ 步驟1失敗：URL 爬取失敗")
+            print("❌ Falló el paso 1: no se pudieron extraer las URLs")
             return False
     except Exception as e:
-        print(f"❌ 步驟1執行異常：{e}")
+        print(f"❌ Excepción al ejecutar el paso 1: {e}")
         return False
 
 
 def run_step2(params):
-    """執行步驟2：下載簡報"""
+    """Ejecuta el paso 2: descargar presentaciones"""
     print("\n" + "="*50)
-    print("📥 步驟2：下載簡報圖片")
+    print("📥 Paso 2: descargar imágenes de las presentaciones")
     print("="*50)
 
     headless_flag = "--headless" if params["headless"] else ""
     command = f'python 2_download_slide.py --from-latest -c {params["category"]} -s {params["section"]} {headless_flag}'
-    
-    print(f"執行命令：{command}")
+
+    print(f"Ejecutando: {command}")
     print("-" * 50)
-    
+
     try:
         result = subprocess.run(command, shell=True)
         if result.returncode == 0:
-            print("✅ 步驟2完成：簡報下載成功")
+            print("✅ Paso 2 completado: presentaciones descargadas correctamente")
             return True
         else:
-            print("❌ 步驟2失敗：簡報下載失敗")
+            print("❌ Falló el paso 2: no se pudieron descargar las presentaciones")
             return False
     except Exception as e:
-        print(f"❌ 步驟2執行異常：{e}")
+        print(f"❌ Excepción al ejecutar el paso 2: {e}")
         return False
 
 
 def show_results():
-    """顯示結果"""
+    """Muestra los resultados"""
     print("\n" + "="*50)
-    print("📁 查看結果")
+    print("📁 Ver resultados")
     print("="*50)
-    
-    # 檢查 output_url 目錄
+
+    # Revisar el directorio output_url
     if os.path.exists("output_url"):
-        print("✅ URL 爬取結果：")
+        print("✅ Resultados de la extracción de URLs:")
         for item in os.listdir("output_url"):
             if os.path.isdir(os.path.join("output_url", item)):
                 print(f"   📂 {item}")
-    
-    # 檢查 output_files 目錄
+
+    # Revisar el directorio output_files
     if os.path.exists("output_files"):
-        print("✅ 簡報下載結果：")
+        print("✅ Resultados de la descarga de presentaciones:")
         for item in os.listdir("output_files"):
             if os.path.isdir(os.path.join("output_files", item)):
                 print(f"   📂 {item}")
-    
-    print("\n📝 日誌檔案：")
+
+    print("\n📝 Archivos de log:")
     if os.path.exists("slideshare_scraper.log"):
-        print("   📄 slideshare_scraper.log - URL 爬取日誌")
+        print("   📄 slideshare_scraper.log - log de extracción de URLs")
     if os.path.exists("slideshare_downloader.log"):
-        print("   📄 slideshare_downloader.log - 簡報下載日誌")
+        print("   📄 slideshare_downloader.log - log de descarga de presentaciones")
 
 
 def main():
-    """主函數"""
+    """Función principal"""
     print_header()
-    
-    # 檢查系統需求
+
+    # Comprobar requisitos del sistema
     if not check_requirements():
-        print("\n❌ 系統需求檢查失敗，請解決上述問題後重試")
+        print("\n❌ Falló la comprobación de requisitos; resuelva los problemas anteriores e inténtelo de nuevo")
         return
-    
-    # 詢問是否安裝依賴
-    install_deps = input("\n📦 是否要安裝/更新依賴套件？(y/n，預設為y): ").strip().lower()
+
+    # Preguntar si se instalan las dependencias
+    install_deps = input("\n📦 ¿Desea instalar/actualizar las dependencias? (y/n, predeterminado y): ").strip().lower()
     if install_deps != "n":
         if not install_dependencies():
-            print("\n❌ 依賴安裝失敗，請手動執行：pip install -r requirements.txt")
+            print("\n❌ Falló la instalación de dependencias; ejecute manualmente: pip install -r requirements.txt")
             return
-    
-    # 獲取用戶設定
+
+    # Obtener la configuración del usuario
     params = get_user_preferences()
-    
-    # 確認設定
-    print(f"\n📋 您的設定：")
-    print(f"   類別：{params['category']}")
-    print(f"   區塊：{params['section']}")
-    print(f"   數量：{params['num']}")
-    print(f"   模式：{'顯示瀏覽器' if not params['headless'] else '無頭模式'}")
-    
-    confirm = input("\n確認開始執行？(y/n): ").strip().lower()
+
+    # Confirmar la configuración
+    print(f"\n📋 Su configuración:")
+    print(f"   Categoría: {params['category']}")
+    print(f"   Sección: {params['section']}")
+    print(f"   Cantidad: {params['num']}")
+    print(f"   Modo: {'navegador visible' if not params['headless'] else 'sin interfaz (headless)'}")
+
+    confirm = input("\n¿Confirmar e iniciar? (y/n): ").strip().lower()
     if confirm != "y":
-        print("👋 已取消執行")
+        print("👋 Ejecución cancelada")
         return
-    
-    print(f"\n🕐 開始時間：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    
+
+    print(f"\n🕐 Hora de inicio: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+
     try:
-        # 執行步驟1
+        # Ejecutar el paso 1
         if run_step1(params):
-            # 執行步驟2
+            # Ejecutar el paso 2
             if run_step2(params):
-                print(f"\n🎉 完整工作流程執行成功！")
+                print(f"\n🎉 ¡Flujo de trabajo completo ejecutado con éxito!")
                 show_results()
             else:
-                print(f"\n⚠️ 步驟2失敗，但步驟1的結果已保存")
-                print("您可以稍後手動執行：python 2_download_slide.py --from-latest")
+                print(f"\n⚠️ Falló el paso 2, pero los resultados del paso 1 se guardaron")
+                print("Puede ejecutarlo manualmente más tarde: python 2_download_slide.py --from-latest")
         else:
-            print(f"\n⚠️ 步驟1失敗，請檢查網路連線和瀏覽器設定")
-    
+            print(f"\n⚠️ Falló el paso 1; revise la conexión y la configuración del navegador")
+
     except KeyboardInterrupt:
-        print("\n⏹️ 用戶中斷執行")
+        print("\n⏹️ Ejecución interrumpida por el usuario")
     except Exception as e:
-        print(f"\n❌ 執行過程中發生錯誤：{e}")
-    
-    print(f"\n🕐 結束時間：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("\n📚 更多使用方法請參考：")
-    print("   - README.md - 完整使用說明")
-    print("   - examples.py - 詳細使用範例")
-    print("   - WORKFLOW_GUIDE.md - 工作流程指南")
+        print(f"\n❌ Ocurrió un error durante la ejecución: {e}")
+
+    print(f"\n🕐 Hora de fin: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print("\n📚 Para más información consulte:")
+    print("   - README.md - guía de uso completa")
+    print("   - examples.py - ejemplos de uso detallados")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 """
-SlideShare 簡報下載工具套件
+Paquete de la herramienta de descarga de presentaciones de SlideShare
 
-這個套件提供了從 SlideShare URL 下載簡報圖片的功能。
+Este paquete permite descargar las imágenes de presentaciones a partir de URLs de SlideShare.
 """
 
 __version__ = "1.0.0"
@@ -14,7 +14,7 @@ from .processor import ResultProcessor
 
 __all__ = [
     "main",
-    "SlideDownloader", 
+    "SlideDownloader",
     "ArgumentValidator",
     "ResultProcessor"
 ]

@@ -1,327 +1,340 @@
-# SlideShare 下載工具 v2.0
+# Herramienta de descarga de SlideShare v2.0 (traducción al español)
 
-這是一個功能完整、模組化的 SlideShare 網站簡報下載工具，採用兩步驟工作流程，確保高效率、可靠性和可追蹤性。
+> **Origen:** este repositorio es un fork de
+> [Leonardo-Classroom/Slideshare-downloader](https://github.com/Leonardo-Classroom/Slideshare-downloader).
+> Todo el mérito del código original es de sus autores.
+>
+> **Cambios en este fork:**
+> - Traducción al español de comentarios, docstrings, mensajes en pantalla, ayuda de la línea de comandos y este README (el original estaba en chino tradicional).
+> - Las columnas del CSV pasan a llamarse `Número`, `Título` y `Enlace` (antes `編號`, `標題`, `連結`). Los CSV generados con la versión original no son compatibles con esta.
+> - Seguridad: se quitó la opción `--no-sandbox` al iniciar Chrome/Edge, que desactivaba el aislamiento de seguridad del navegador y no hace falta en Windows ni macOS.
+> - Se eliminaron del repositorio los archivos compilados `__pycache__/*.pyc` y se añadió un `.gitignore`.
+> - Se quitaron las referencias a archivos que no existen en el repositorio (`WORKFLOW_GUIDE.md`, `test_csv_numbering.py`).
+>
+> El funcionamiento del programa es el mismo que el original.
 
-## 🎯 專案概覽
+Herramienta completa y modular para descargar presentaciones del sitio SlideShare. Usa un flujo de trabajo de dos pasos pensado para ser eficiente, fiable y fácil de seguir.
 
-### 核心工作流程
+## 🎯 Resumen del proyecto
+
+### Flujo de trabajo principal
 ```
-步驟 1: URL 爬取          步驟 2: 簡報下載
+Paso 1: extraer URLs           Paso 2: descargar presentaciones
 ┌─────────────────┐      ┌─────────────────┐
 │  1_get_urls.py  │ ───► │ 2_download_slide│
 │                 │ CSV  │      .py        │
-│ 爬取 SlideShare │ 檔案 │ 下載投影片圖片  │
-│ 簡報 URL 清單   │      │                 │
+│ Extrae la lista │      │ Descarga las    │
+│ de URLs de      │      │ imágenes de las │
+│ SlideShare      │      │ diapositivas    │
 └─────────────────┘      └─────────────────┘
 ```
 
-### 主要特色
-- **🔍 智慧爬取**：支援 40+ 個類別和 3 種區塊類型
-- **📥 高效下載**：自動圖片格式轉換和智慧檔案命名
-- **⚡ 並行處理**：多視窗並行爬取和多執行緒下載
-- **📁 完美組織**：時間戳目錄結構和 CSV 編號前綴
-- **🔄 統一參數**：兩個步驟使用完全一致的參數體系
-- **🛡️ 可靠性**：智慧重試機制和完善的錯誤處理
+### Características principales
+- **🔍 Extracción inteligente**: más de 40 categorías y 3 tipos de sección
+- **📥 Descarga eficiente**: conversión automática de formato de imagen y nombres de archivo inteligentes
+- **⚡ Procesamiento en paralelo**: varias ventanas para extraer y varios hilos para descargar
+- **📁 Organización**: directorios con marca de tiempo y prefijos numéricos según el CSV
+- **🔄 Parámetros unificados**: los dos pasos usan el mismo sistema de parámetros
+- **🛡️ Fiabilidad**: reintentos inteligentes y manejo de errores completo
 
-### 新功能亮點 (v2.0)
-- **✨ 參數統一**：兩個步驟的參數名稱和邏輯完全統一
-- **📊 CSV 編號前綴**：下載的簡報資料夾有對應的編號前綴
-- **📂 時間戳目錄**：下載結果自動放入對應的時間戳資料夾
-- **🎯 智慧路徑**：自動從 CSV 路徑推斷輸出目錄結構
+### Novedades (v2.0)
+- **✨ Parámetros unificados**: los nombres y la lógica de los parámetros son iguales en ambos pasos
+- **📊 Prefijo numérico del CSV**: las carpetas de presentaciones descargadas llevan el número correspondiente
+- **📂 Directorios con marca de tiempo**: los resultados se guardan en la carpeta con marca de tiempo correspondiente
+- **🎯 Rutas inteligentes**: la estructura de salida se deduce automáticamente de la ruta del CSV
 
-## 📁 專案結構
+## 📁 Estructura del proyecto
 
 ```
 slideshare_downloader/
-├── 1_get_urls.py              # 步驟1：爬取 SlideShare URL
-├── 2_download_slide.py        # 步驟2：下載簡報圖片
-├── quick_start.py             # 🚀 快速開始腳本（推薦新手使用）
-├── examples.py                # 📚 詳細使用範例腳本
-├── slideshare_scraper/        # URL 爬取核心套件
-│   ├── __init__.py           # 模組初始化
-│   ├── constants.py          # 常數定義
-│   ├── scraper.py            # 核心爬蟲類別
-│   ├── downloader.py         # 簡報下載器
-│   ├── parallel.py           # 並行處理模組
-│   ├── utils.py              # 工具函數
-│   └── cli.py                # 命令列介面
-├── slide_downloader/          # 簡報下載核心套件
-│   ├── __init__.py           # 套件初始化
-│   ├── __main__.py           # 模組入口點
-│   ├── cli.py                # 命令列介面
-│   ├── validator.py          # 參數驗證模組
-│   ├── downloader.py         # 下載邏輯模組
-│   ├── processor.py          # 結果處理模組
-│   └── README.md             # 套件說明
-├── config.py                 # 爬蟲配置檔案
-├── requirements.txt          # 依賴清單
-└── README.md                 # 使用說明
+├── 1_get_urls.py              # Paso 1: extraer URLs de SlideShare
+├── 2_download_slide.py        # Paso 2: descargar imágenes de presentaciones
+├── quick_start.py             # 🚀 Script de inicio rápido (recomendado para empezar)
+├── examples.py                # 📚 Script con ejemplos de uso detallados
+├── slideshare_scraper/        # Paquete principal de extracción de URLs
+│   ├── __init__.py           # Inicialización del módulo
+│   ├── constants.py          # Definición de constantes
+│   ├── scraper.py            # Clase principal del extractor
+│   ├── downloader.py         # Descargador de presentaciones
+│   ├── parallel.py           # Procesamiento en paralelo
+│   ├── utils.py              # Funciones auxiliares
+│   └── cli.py                # Interfaz de línea de comandos
+├── slide_downloader/          # Paquete principal de descarga de presentaciones
+│   ├── __init__.py           # Inicialización del paquete
+│   ├── __main__.py           # Punto de entrada del módulo
+│   ├── cli.py                # Interfaz de línea de comandos
+│   ├── validator.py          # Validación de parámetros
+│   ├── downloader.py         # Lógica de descarga
+│   └── processor.py          # Procesamiento de resultados
+├── config.py                 # Archivo de configuración del extractor
+├── requirements.txt          # Lista de dependencias
+└── README.md                 # Instrucciones de uso
 ```
 
-## 🛠️ 安裝需求
+## 🛠️ Requisitos de instalación
 
-### 系統需求
+### Requisitos del sistema
 - Python 3.8+
-- Chrome 或 Edge 瀏覽器
+- Navegador Chrome o Edge
 
-### 安裝依賴
+### Instalar dependencias
 ```bash
 pip install -r requirements.txt
 ```
 
-## 🚀 快速開始
+## 🚀 Inicio rápido
 
-### 方式 1：使用快速開始腳本（推薦新手）
+### Opción 1: usar el script de inicio rápido (recomendado para empezar)
 ```bash
 python quick_start.py
 ```
-這個互動式腳本會引導您完成整個設定和執行過程，包括：
-- ✅ 系統需求檢查
-- ✅ 依賴自動安裝
-- ✅ 參數互動式設定
-- ✅ 完整工作流程執行
-- ✅ 結果展示
+Este script interactivo le guía en toda la configuración y ejecución, incluyendo:
+- ✅ Comprobación de requisitos del sistema
+- ✅ Instalación automática de dependencias
+- ✅ Configuración interactiva de parámetros
+- ✅ Ejecución del flujo de trabajo completo
+- ✅ Presentación de resultados
 
-### 方式 2：查看詳細範例
+### Opción 2: ver los ejemplos detallados
 ```bash
 python examples.py
 ```
-這個腳本包含各種使用場景的完整範例：
-- ✅ 基本工作流程
-- ✅ 並行工作流程
-- ✅ 特定類別深度爬取
-- ✅ CSV 檔案下載
-- ✅ 說明和支援選項查看
+Este script contiene ejemplos completos de distintos escenarios:
+- ✅ Flujo de trabajo básico
+- ✅ Flujo de trabajo en paralelo
+- ✅ Extracción a fondo de una categoría
+- ✅ Descarga desde un archivo CSV
+- ✅ Consulta de la ayuda y opciones disponibles
 
-### 方式 3：手動執行（進階用戶）
-繼續閱讀下面的詳細說明。
+### Opción 3: ejecución manual (usuarios avanzados)
+Siga leyendo las instrucciones detalladas a continuación.
 
-## 🔄 詳細工作流程
+## 🔄 Flujo de trabajo detallado
 
-SlideShare 下載工具採用清晰的兩步驟工作流程，確保高效率、可靠性和可追蹤性：
+La herramienta usa un flujo de trabajo claro de dos pasos, pensado para ser eficiente, fiable y fácil de seguir:
 
-### 📋 工作流程圖
+### 📋 Diagrama del flujo de trabajo
 ```
-步驟 1: URL 爬取                    步驟 2: 簡報下載
+Paso 1: extraer URLs                  Paso 2: descargar presentaciones
 ┌─────────────────┐                ┌─────────────────┐
 │  1_get_urls.py  │                │ 2_download_slide│
 │                 │                │      .py        │
-│ ┌─────────────┐ │   CSV 檔案     │ ┌─────────────┐ │
-│ │ SlideShare  │ │ ────────────► │ │ 讀取 CSV    │ │
-│ │ 網站爬取    │ │                │ │ 檔案        │ │
-│ │             │ │                │ │             │ │
-│ │ 收集 URL    │ │                │ │ 下載圖片    │ │
-│ │ 和標題      │ │                │ │             │ │
+│ ┌─────────────┐ │  archivo CSV   │ ┌─────────────┐ │
+│ │ Extraer del │ │ ────────────► │ │ Leer el     │ │
+│ │ sitio       │ │                │ │ archivo CSV │ │
+│ │ SlideShare  │ │                │ │             │ │
+│ │ URLs y      │ │                │ │ Descargar   │ │
+│ │ títulos     │ │                │ │ imágenes    │ │
 │ └─────────────┘ │                │ └─────────────┘ │
 └─────────────────┘                └─────────────────┘
         │                                   │
         ▼                                   ▼
    output_url/                         output_files/
-   時間戳目錄/                         時間戳目錄/
-   ├── *.csv                          ├── CSV檔案名稱/
-   └── scrape_info.json               │   ├── 001_簡報1/
-                                      │   │   ├── 圖片1.jpg
-                                      │   │   └── 圖片2.jpg
-                                      │   └── 002_簡報2/
-                                      │       ├── 圖片1.jpg
-                                      │       └── 圖片2.jpg
+   directorio_con_fecha/               directorio_con_fecha/
+   ├── *.csv                          ├── nombre_del_CSV/
+   └── scrape_info.json               │   ├── 001_presentacion1/
+                                      │   │   ├── imagen1.jpg
+                                      │   │   └── imagen2.jpg
+                                      │   └── 002_presentacion2/
+                                      │       ├── imagen1.jpg
+                                      │       └── imagen2.jpg
                                       └── ...
 ```
 
-### 🔍 步驟 1：URL 爬取 (`1_get_urls.py`)
-**主要目的**：從 SlideShare 網站爬取簡報的 URL 連結和標題
-**輸入**：類別、區塊類型、數量等參數
-**輸出**：包含簡報資訊的 CSV 檔案和元資料 JSON 檔案
-**核心套件**：`slideshare_scraper`
+### 🔍 Paso 1: extraer URLs (`1_get_urls.py`)
+**Objetivo**: extraer de SlideShare los enlaces (URL) y títulos de las presentaciones
+**Entrada**: parámetros como categoría, tipo de sección y cantidad
+**Salida**: archivo CSV con la información de las presentaciones y archivo JSON con metadatos
+**Paquete principal**: `slideshare_scraper`
 
-**執行流程**：
-1. **初始化瀏覽器**：根據參數設定 Chrome/Edge 瀏覽器
-2. **訪問目標頁面**：導航到指定類別的 SlideShare 頁面
-3. **定位區塊**：找到指定的區塊（Featured、Popular、New）
-4. **滾動載入**：自動滾動頁面載入更多內容
-5. **提取資料**：解析 HTML 提取簡報標題和 URL
-6. **儲存結果**：將資料儲存為 CSV 檔案，元資料儲存為 JSON
+**Proceso de ejecución**:
+1. **Inicializar el navegador**: configura Chrome/Edge según los parámetros
+2. **Abrir la página objetivo**: navega a la página de SlideShare de la categoría indicada
+3. **Localizar la sección**: busca la sección indicada (Featured, Popular, New)
+4. **Cargar más contenido**: pulsa "Show More" para cargar más elementos
+5. **Extraer los datos**: analiza el HTML para obtener títulos y URLs
+6. **Guardar los resultados**: guarda los datos en un CSV y los metadatos en un JSON
 
-### 📥 步驟 2：簡報下載 (`2_download_slide.py`)
-**主要目的**：讀取步驟1產生的 CSV 檔案，下載每個簡報的所有投影片圖片
-**輸入**：CSV 檔案路徑或時間戳目錄
-**輸出**：按簡報分類整理的圖片檔案
-**核心套件**：`slide_downloader`
+### 📥 Paso 2: descargar presentaciones (`2_download_slide.py`)
+**Objetivo**: leer el CSV generado en el paso 1 y descargar todas las imágenes de cada presentación
+**Entrada**: ruta del archivo CSV o directorio con marca de tiempo
+**Salida**: imágenes organizadas por presentación
+**Paquete principal**: `slide_downloader`
 
-**執行流程**：
-1. **讀取 CSV 檔案**：解析步驟1產生的簡報清單
-2. **初始化下載器**：設定瀏覽器和下載參數
-3. **逐一訪問 URL**：開啟每個簡報的詳細頁面
-4. **提取圖片連結**：分析頁面結構找到所有投影片圖片
-5. **下載圖片**：批量下載並轉換格式（WebP → JPEG）
-6. **整理檔案**：按簡報標題建立目錄並命名檔案
+**Proceso de ejecución**:
+1. **Leer el CSV**: analiza la lista de presentaciones generada en el paso 1
+2. **Inicializar el descargador**: configura el navegador y los parámetros de descarga
+3. **Visitar cada URL**: abre la página de cada presentación
+4. **Extraer los enlaces de imagen**: analiza la página para encontrar todas las diapositivas
+5. **Descargar las imágenes**: las descarga y convierte de formato (WebP → JPEG)
+6. **Organizar los archivos**: crea una carpeta por título de presentación y nombra los archivos
 
 ---
 
-## 📖 使用方法
+## 📖 Uso
 
-### 🔍 步驟 1：爬取 URL
+### 🔍 Paso 1: extraer URLs
 
 ```bash
-# 使用預設設定（business, featured, 100筆）
+# Configuración predeterminada (business, featured, 100 elementos)
 python 1_get_urls.py
 
-# 爬取特定類別和區塊
+# Extraer una categoría y sección específicas
 python 1_get_urls.py -c technology -s popular -n 50
 
-# 使用無頭模式
+# Usar modo sin interfaz (headless)
 python 1_get_urls.py -c business -s featured -n 100 --headless
 ```
 
-#### 並行爬取 URL
+#### Extracción de URLs en paralelo
 
 ```bash
-# 並行爬取所有類別的 featured 區塊
+# Extraer en paralelo la sección featured de todas las categorías
 python 1_get_urls.py -c all -s featured -n 50 -p 10 --headless
 
-# 並行爬取單一類別的所有區塊
+# Extraer en paralelo todas las secciones de una categoría
 python 1_get_urls.py -c business -s all -n 30 -p 3
 
-# 大規模並行爬取
+# Extracción en paralelo a gran escala
 python 1_get_urls.py -c all -s all -n 20 -p 5 --headless
 ```
 
-#### 查看支援選項
+#### Ver opciones disponibles
 
 ```bash
-# 列出所有支援的類別
+# Listar todas las categorías soportadas
 python 1_get_urls.py --list-categories
 
-# 列出所有支援的區塊類型
+# Listar todos los tipos de sección soportados
 python 1_get_urls.py --list-sections
 
-# 查看完整說明
+# Ver la ayuda completa
 python 1_get_urls.py --help
 ```
 
-### 📥 步驟 2：下載簡報圖片
+### 📥 Paso 2: descargar imágenes de presentaciones
 
 ```bash
-# 從指定時間戳目錄下載（推薦方式）
+# Descargar desde un directorio con marca de tiempo (forma recomendada)
 python 2_download_slide.py --folder "2025-06-23_02-34-27_category=business_section=featured_num=3_headless"
 
-# 從指定目錄下載特定類別和區塊
+# Descargar una categoría y sección específicas desde un directorio
 python 2_download_slide.py --folder "2025-06-23_01-13-35_category=all_section=all_num=100_window=30" --category technology --section featured
 
-# 從單一 CSV 檔案下載簡報圖片
+# Descargar desde un único archivo CSV
 python 2_download_slide.py --csv-file output_url/2025-06-23_01-13-35_category=all_section=all_num=100_window=30/Business_Featured.csv
 
-# 從最新的 output_url 目錄下載
+# Descargar desde el directorio más reciente de output_url
 python 2_download_slide.py --from-latest
 
-# 下載特定類別的簡報
+# Descargar presentaciones de una categoría específica
 python 2_download_slide.py --from-latest -c business
 
-# 下載特定區塊類型的簡報
+# Descargar presentaciones de un tipo de sección específico
 python 2_download_slide.py --from-latest -s featured
 
-# 使用無頭模式下載
+# Descargar en modo sin interfaz
 python 2_download_slide.py --folder "folder_name" --headless -d 2
 
-# 使用多執行緒並行下載（3個工作執行緒）
+# Descargar en paralelo con varios hilos (3 hilos de trabajo)
 python 2_download_slide.py --folder "folder_name" -p 3
 
-# 組合使用：多執行緒 + 無頭模式 + 自訂延遲
+# Combinado: varios hilos + modo sin interfaz + intervalo personalizado
 python 2_download_slide.py --folder "folder_name" -p 2 --headless -d 0.5
 ```
 
-### 🔄 完整工作流程範例
+### 🔄 Ejemplos de flujo de trabajo completo
 
 ```bash
-# 範例 1：基本工作流程
-# 步驟 1：爬取 business 類別的 featured 區塊 URL（50筆）
+# Ejemplo 1: flujo básico
+# Paso 1: extraer URLs de la sección featured de business (50 elementos)
 python 1_get_urls.py -c business -s featured -n 50 --headless
 
-# 步驟 2：下載剛才爬取的簡報圖片
+# Paso 2: descargar las presentaciones recién extraídas
 python 2_download_slide.py --from-latest --category business --section featured
 
-# 範例 2：大規模並行工作流程
-# 步驟 1：並行爬取所有類別的所有區塊 URL（每個20筆，使用5個視窗）
+# Ejemplo 2: flujo en paralelo a gran escala
+# Paso 1: extraer en paralelo todas las secciones de todas las categorías (20 cada una, 5 ventanas)
 python 1_get_urls.py -c all -s all -n 20 -p 5 --headless
 
-# 步驟 2：並行下載所有爬取的簡報圖片（使用3個工作執行緒）
+# Paso 2: descargar en paralelo todas las presentaciones (3 hilos de trabajo)
 python 2_download_slide.py --from-latest -p 3
 
-# 範例 3：特定類別工作流程
-# 步驟 1：爬取 technology 類別的 popular 區塊 URL
+# Ejemplo 3: flujo para una categoría específica
+# Paso 1: extraer URLs de la sección popular de technology
 python 1_get_urls.py -c technology -s popular -n 30
 
-# 步驟 2：下載特定類別的簡報，使用預設顯示瀏覽器模式監控
+# Paso 2: descargar esa categoría con el navegador visible (modo predeterminado) para supervisar
 python 2_download_slide.py --from-latest -c technology -s popular
 ```
 
-## ⚙️ 參數說明
+## ⚙️ Parámetros
 
-| 參數 | 簡寫 | 預設值 | 說明 |
+| Parámetro | Abreviatura | Predeterminado | Descripción |
 |------|------|--------|------|
-| `--category` | `-c` | `business` | 要爬取的類別，使用 `all` 爬取所有類別 |
-| `--section` | `-s` | `featured` | 區塊類型：`featured`、`popular`、`new`、`all` |
-| `--num` | `-n` | `100` | 每個任務要爬取的數量 |
-| `--headless` | - | `False` | 使用無頭模式運行（不顯示瀏覽器視窗） |
-| `--parallel` | `-p` | `10` | 並行數量（僅並行模式） |
-| `--list-categories` | - | - | 列出所有支援的類別 |
-| `--list-sections` | - | - | 列出所有支援的區塊類型 |
+| `--category` | `-c` | `business` | Categoría a extraer; use `all` para todas |
+| `--section` | `-s` | `featured` | Tipo de sección: `featured`, `popular`, `new`, `all` |
+| `--num` | `-n` | `100` | Cantidad a extraer por tarea |
+| `--headless` | - | `False` | Modo sin interfaz (no muestra la ventana del navegador) |
+| `--parallel` | `-p` | `10` | Número de ventanas en paralelo (solo modo en paralelo) |
+| `--list-categories` | - | - | Lista todas las categorías soportadas |
+| `--list-sections` | - | - | Lista todos los tipos de sección soportados |
 
-### 簡報下載參數
+### Parámetros de descarga de presentaciones
 
-| 參數 | 簡寫 | 預設值 | 說明 |
+| Parámetro | Abreviatura | Predeterminado | Descripción |
 |------|------|--------|------|
-| `--folder` | - | - | 指定時間戳目錄名稱（推薦方式） |
-| `--csv-file` | - | - | 指定單一 CSV 檔案路徑 |
-| `--from-latest` | - | - | 從最新的 output_url 目錄下載 |
-| `--category` | `-c` | - | 類別過濾器（與 --folder 或 --from-latest 一起使用） |
-| `--section` | `-s` | - | 區塊過濾器（與 --folder 或 --from-latest 一起使用） |
-| `--output-dir` | `-o` | `output_files` | 指定輸出目錄 |
-| `--headless` | - | `False` | 使用無頭模式 |
-| `--delay` | `-d` | `1.0` | 下載間隔時間（秒） |
-| `--max-retries` | `-r` | `3` | 最大重試次數 |
-| `--parallel` | `-p` | `1` | 並行工作執行緒數量 |
+| `--folder` | - | - | Nombre del directorio con marca de tiempo (forma recomendada) |
+| `--csv-file` | - | - | Ruta de un único archivo CSV |
+| `--from-latest` | - | - | Descargar desde el directorio más reciente de output_url |
+| `--category` | `-c` | - | Filtro de categoría (con --folder o --from-latest) |
+| `--section` | `-s` | - | Filtro de sección (con --folder o --from-latest) |
+| `--output-dir` | `-o` | `output_files` | Directorio de salida |
+| `--headless` | - | `False` | Modo sin interfaz |
+| `--delay` | `-d` | `1.0` | Intervalo entre descargas (segundos) |
+| `--max-retries` | `-r` | `3` | Número máximo de reintentos |
+| `--parallel` | `-p` | `1` | Número de hilos de trabajo en paralelo |
 
-## 📂 輸出格式
+## 📂 Formato de salida
 
-### 檔案結構
+### Estructura de archivos
 ```
-output_url/                    # URL 收集結果
+output_url/                    # Resultado de la recolección de URLs
 └── 2025-06-23_12-30-45_category=business_section=featured_num=100_headless/
     ├── Business_Featured.csv
     └── scrape_info.json
 
-output_files/                  # 下載的簡報圖片
+output_files/                  # Imágenes de presentaciones descargadas
 └── 2025-06-23_12-30-45_category=business_section=featured_num=100_headless/
     └── Business_Featured/
         ├── 001_The AI Rush/
         │   ├── The AI Rush_001.jpg
         │   ├── The AI Rush_002.jpg
-        │   └── ... (32張投影片)
+        │   └── ... (32 diapositivas)
         ├── 002_APIdays Paris 2019 - Innovation @ scale/
         │   ├── APIdays Paris 2019 - Innovation @ scale_001.jpg
         │   ├── APIdays Paris 2019 - Innovation @ scale_002.jpg
-        │   └── ... (28張投影片)
+        │   └── ... (28 diapositivas)
         └── 003_2017 holiday survey_ An annual analysis/
             ├── 2017 holiday survey_ An annual analysis_001.jpg
             ├── 2017 holiday survey_ An annual analysis_002.jpg
-            └── ... (40張投影片)
+            └── ... (40 diapositivas)
 ```
 
-### 目錄結構特點
-- **時間戳目錄**：對應 URL 爬取的時間戳和參數
-- **CSV 子目錄**：對應具體的 CSV 檔案（如 Business_Featured）
-- **編號前綴**：簡報資料夾有三位數編號前綴（001_, 002_, 003_）
-- **圖片檔案**：按順序編號的簡報圖片
+### Características de la estructura
+- **Directorio con marca de tiempo**: corresponde a la fecha y parámetros de la extracción de URLs
+- **Subdirectorio del CSV**: corresponde a cada archivo CSV (p. ej. Business_Featured)
+- **Prefijo numérico**: las carpetas de presentaciones llevan un número de tres cifras (001_, 002_, 003_)
+- **Imágenes**: diapositivas numeradas en orden
 
-### CSV 檔案格式
-| 欄位 | 說明 |
+### Formato del archivo CSV
+| Columna | Descripción |
 |------|------|
-| 編號 | 資料序號 |
-| 標題 | 投影片標題 |
-| 連結 | 投影片連結 |
+| Número | Número de orden |
+| Título | Título de la presentación |
+| Enlace | Enlace de la presentación |
 
-### JSON 資訊檔案
+### Archivo JSON de información
 ```json
 {
   "timestamp": "2025-06-23T12:30:45",
@@ -347,223 +360,226 @@ output_files/                  # 下載的簡報圖片
 }
 ```
 
-## 🎯 支援的類別
+## 🎯 Categorías soportadas
 
-### 商業類別
-- `business` - 商業
-- `marketing` - 行銷
-- `leadership-management` - 領導管理
-- `recruiting-hr` - 招聘人力資源
-- `retail` - 零售
-- `sales` - 銷售
-- `services` - 服務
-- `small-business-entrepreneurship` - 小企業創業
-- `economy-finance` - 經濟金融
-- `data-analytics` - 資料分析
-- `investor-relations` - 投資者關係
+### Negocios
+- `business` - Negocios
+- `marketing` - Marketing
+- `leadership-management` - Liderazgo y gestión
+- `recruiting-hr` - Reclutamiento y recursos humanos
+- `retail` - Comercio minorista
+- `sales` - Ventas
+- `services` - Servicios
+- `small-business-entrepreneurship` - Pequeñas empresas y emprendimiento
+- `economy-finance` - Economía y finanzas
+- `data-analytics` - Análisis de datos
+- `investor-relations` - Relaciones con inversores
 
-### 技術類別
-- `technology` - 技術
-- `mobile` - 行動裝置
-- `software` - 軟體
-- `engineering` - 工程
-- `internet` - 網際網路
-- `devices-hardware` - 設備硬體
+### Tecnología
+- `technology` - Tecnología
+- `mobile` - Dispositivos móviles
+- `software` - Software
+- `engineering` - Ingeniería
+- `internet` - Internet
+- `devices-hardware` - Dispositivos y hardware
 
-### 創意類別
-- `design` - 設計
-- `art-photos` - 藝術攝影
-- `presentations-public-speaking` - 簡報公開演講
-- `entertainment-humor` - 娛樂幽默
+### Creatividad
+- `design` - Diseño
+- `art-photos` - Arte y fotografía
+- `presentations-public-speaking` - Presentaciones y oratoria
+- `entertainment-humor` - Entretenimiento y humor
 
-### 社會類別
-- `social-media` - 社群媒體
-- `education` - 教育
-- `career` - 職業
-- `healthcare` - 醫療保健
-- `health-medicine` - 健康醫學
-- `government-nonprofit` - 政府非營利
-- `law` - 法律
-- `news-politics` - 新聞政治
+### Sociedad
+- `social-media` - Redes sociales
+- `education` - Educación
+- `career` - Carrera profesional
+- `healthcare` - Atención sanitaria
+- `health-medicine` - Salud y medicina
+- `government-nonprofit` - Gobierno y organizaciones sin fines de lucro
+- `law` - Derecho
+- `news-politics` - Noticias y política
 
-### 生活類別
-- `lifestyle` - 生活方式
-- `food` - 食物
-- `travel` - 旅遊
-- `sports` - 運動
-- `automotive` - 汽車
-- `environment` - 環境
-- `science` - 科學
-- `spiritual` - 精神
-- `self-improvement` - 自我提升
-- `real-estate` - 房地產
+### Estilo de vida
+- `lifestyle` - Estilo de vida
+- `food` - Comida
+- `travel` - Viajes
+- `sports` - Deportes
+- `automotive` - Automoción
+- `environment` - Medio ambiente
+- `science` - Ciencia
+- `spiritual` - Espiritualidad
+- `self-improvement` - Superación personal
+- `real-estate` - Bienes raíces
 
-## 🔧 進階配置
+## 🔧 Configuración avanzada
 
-### 配置檔案 (config.py)
-程式使用 `config.py` 進行詳細配置，包括：
-- 瀏覽器設定
-- 選擇器配置
-- 超時時間
-- 檔案格式
-- 日誌設定
+### Archivo de configuración (config.py)
+El programa usa `config.py` para la configuración detallada, que incluye:
+- Configuración del navegador
+- Selectores CSS
+- Tiempos máximos de espera
+- Formato de archivos
+- Configuración del log
 
-### 環境設定
-支援三種環境模式：
-- `development` - 開發模式（預設）
-- `production` - 生產模式
-- `testing` - 測試模式
+### Entornos
+Soporta tres modos de entorno:
+- `development` - desarrollo (predeterminado)
+- `production` - producción
+- `testing` - pruebas
 
-## 🚨 注意事項
+## 🚨 Advertencias
 
-### 使用限制
-- 請遵守 SlideShare 的使用條款
-- 建議在非高峰時段進行大規模爬取
-- 使用適當的延遲時間，避免對伺服器造成過大負載
+### Limitaciones de uso
+- Respete los términos de uso de SlideShare
+- Se recomienda hacer extracciones grandes fuera de las horas pico
+- Use tiempos de espera adecuados para no sobrecargar el servidor
 
-### 效能建議
-- 並行視窗數量建議不超過 10 個
-- 大規模爬取時建議使用無頭模式
-- 定期清理輸出目錄，避免佔用過多磁碟空間
+### Recomendaciones de rendimiento
+- No se recomiendan más de 10 ventanas en paralelo
+- Use el modo sin interfaz para extracciones grandes
+- Limpie periódicamente los directorios de salida para no ocupar demasiado disco
 
-### 故障排除
-- 如果遇到 WebDriver 問題，請確認瀏覽器版本
-- 網路連線問題可能導致爬取失敗，建議重試
-- 檔案權限問題請檢查輸出目錄的寫入權限
+### Solución de problemas
+- Si hay problemas con WebDriver, compruebe la versión del navegador
+- Los problemas de red pueden causar fallos en la extracción; se recomienda reintentar
+- Si hay problemas de permisos, compruebe los permisos de escritura del directorio de salida
 
-## 🎯 使用場景和最佳實踐
+## 🎯 Escenarios de uso y buenas prácticas
 
-### 場景 1：小規模測試
+### Escenario 1: prueba a pequeña escala
 ```bash
-# 步驟 1：爬取少量資料進行測試
+# Paso 1: extraer pocos datos para probar
 python 1_get_urls.py -c business -s featured -n 10
 
-# 步驟 2：下載測試資料，使用預設顯示瀏覽器模式監控
+# Paso 2: descargar los datos de prueba con el navegador visible (modo predeterminado)
 python 2_download_slide.py --from-latest
 ```
 
-### 場景 2：中等規模收集
+### Escenario 2: recolección a escala media
 ```bash
-# 步驟 1：爬取特定類別的資料
+# Paso 1: extraer datos de una categoría específica
 python 1_get_urls.py -c technology -s popular -n 50 --headless
 
-# 步驟 2：並行下載，提高效率
+# Paso 2: descargar en paralelo para ganar velocidad
 python 2_download_slide.py --from-latest -p 2
 ```
 
-### 場景 3：大規模資料收集
+### Escenario 3: recolección a gran escala
 ```bash
-# 步驟 1：並行爬取多個類別
+# Paso 1: extraer varias categorías en paralelo
 python 1_get_urls.py -c all -s all -n 20 -p 5 --headless
 
-# 步驟 2：高並行下載
+# Paso 2: descarga con alto paralelismo
 python 2_download_slide.py --from-latest -p 3 -d 0.5
 ```
 
-## ⚡ 效能優化建議
+## ⚡ Recomendaciones de optimización
 
-### URL 爬取階段
-- **並行數量**：使用 `-p` 參數，建議不超過 10 個
-- **無頭模式**：大規模爬取時使用 `--headless` 提高效率
-- **適當數量**：每個任務建議不超過 100 筆，避免單次執行時間過長
+### Fase de extracción de URLs
+- **Paralelismo**: use el parámetro `-p`; se recomienda no superar 10
+- **Modo sin interfaz**: use `--headless` en extracciones grandes para mayor eficiencia
+- **Cantidad adecuada**: se recomienda no superar 100 elementos por tarea para evitar ejecuciones demasiado largas
 
-### 簡報下載階段
-- **並行工作**：使用 `-p` 參數，建議 2-3 個
-- **下載延遲**：使用 `-d` 參數控制請求頻率，避免被限制
-- **分批處理**：大量簡報建議分批下載，避免記憶體不足
+### Fase de descarga de presentaciones
+- **Hilos en paralelo**: use el parámetro `-p`; se recomiendan 2-3
+- **Intervalo de descarga**: use `-d` para controlar la frecuencia de peticiones y evitar bloqueos
+- **Por lotes**: para muchas presentaciones, descargue por lotes para evitar quedarse sin memoria
 
-## 📊 監控和追蹤
+## 📊 Supervisión y seguimiento
 
-### 進度監控
-- 兩個步驟都提供即時進度顯示
-- 詳細的日誌記錄所有操作
-- 錯誤和重試資訊完整記錄
+### Supervisión del progreso
+- Ambos pasos muestran el progreso en tiempo real
+- Log detallado de todas las operaciones
+- Registro completo de errores y reintentos
 
-### 結果驗證
-- 檢查 `scrape_info.json` 確認爬取結果
-- 統計下載的圖片數量和檔案大小
-- 驗證檔案完整性和格式正確性
+### Verificación de resultados
+- Revise `scrape_info.json` para confirmar el resultado de la extracción
+- Cuente las imágenes descargadas y el tamaño de los archivos
+- Verifique la integridad y el formato de los archivos
 
-### 除錯技巧
+### Consejos de depuración
 ```bash
-# 使用顯示瀏覽器模式觀察執行過程
+# Usar el navegador visible para observar la ejecución
 python 1_get_urls.py -c business -s featured -n 5
 python 2_download_slide.py --from-latest
 
-# 檢查日誌檔案
+# Revisar los archivos de log (Linux/macOS)
 tail -f slideshare_scraper.log
 tail -f slideshare_downloader.log
+
+# Revisar los archivos de log (Windows PowerShell)
+Get-Content slideshare_scraper.log -Wait
+Get-Content slideshare_downloader.log -Wait
 ```
 
-## 📝 更新日誌
+## 📝 Historial de cambios
 
-### v2.0.0 (2025-06-23) - 重大更新
-- 🎉 **完全重構**：模組化架構，清晰的職責分離
-- ✨ **參數統一**：兩個步驟使用完全一致的參數體系
-- 📊 **CSV 編號前綴**：下載的簡報資料夾有對應的編號前綴
-- 📂 **時間戳目錄**：下載結果自動放入對應的時間戳資料夾
-- 🎯 **智慧路徑**：自動從 CSV 路徑推斷輸出目錄結構
-- ⚡ **效能提升**：優化並行處理機制和 WebDriver 管理
-- 🔧 **錯誤處理**：完善的重試機制和錯誤恢復
-- 📚 **完整文檔**：整合所有說明到單一 README.md
+### Fork en español
+- 🌐 Traducción completa al español
+- 🛡️ Se quitó `--no-sandbox` de las opciones del navegador
+- 🧹 Se eliminaron los `.pyc` del repositorio y se añadió `.gitignore`
 
-#### 新功能詳細說明
-- **統一參數系統**：
-  - 共同參數：`-c`, `-s`, `-o`, `--headless`, `-p`
-  - 簡寫支援：所有常用參數都有簡寫
-  - 邏輯一致：瀏覽器模式統一使用 `--headless`
+### v2.0.0 (2025-06-23) - Actualización mayor (original)
+- 🎉 **Refactorización completa**: arquitectura modular con responsabilidades separadas
+- ✨ **Parámetros unificados**: ambos pasos usan el mismo sistema de parámetros
+- 📊 **Prefijo numérico del CSV**: las carpetas de presentaciones descargadas llevan el número correspondiente
+- 📂 **Directorios con marca de tiempo**: los resultados se guardan en la carpeta con marca de tiempo correspondiente
+- 🎯 **Rutas inteligentes**: la estructura de salida se deduce de la ruta del CSV
+- ⚡ **Mejor rendimiento**: procesamiento en paralelo y gestión de WebDriver optimizados
+- 🔧 **Manejo de errores**: reintentos y recuperación de errores mejorados
+- 📚 **Documentación completa**: todas las instrucciones integradas en un único README.md
 
-- **智慧目錄管理**：
-  - 三層目錄結構：`output_files/時間戳目錄/CSV檔案名稱/編號_簡報標題/`
-  - 自動編號前綴：`001_`, `002_`, `003_` 對應 CSV 順序
-  - 路徑自動推斷：從 CSV 路徑自動創建對應輸出目錄
+#### Detalle de las novedades
+- **Sistema de parámetros unificado**:
+  - Parámetros comunes: `-c`, `-s`, `-o`, `--headless`, `-p`
+  - Abreviaturas: todos los parámetros habituales tienen abreviatura
+  - Lógica coherente: el modo del navegador siempre se controla con `--headless`
 
-- **增強的用戶體驗**：
-  - 互動式快速開始腳本
-  - 豐富的使用範例
-  - 詳細的進度監控和日誌
+- **Gestión inteligente de directorios**:
+  - Estructura de tres niveles: `output_files/directorio_con_fecha/nombre_del_CSV/numero_titulo/`
+  - Prefijo numérico automático: `001_`, `002_`, `003_` según el orden del CSV
+  - Rutas deducidas automáticamente a partir de la ruta del CSV
+
+- **Mejor experiencia de usuario**:
+  - Script interactivo de inicio rápido
+  - Abundantes ejemplos de uso
+  - Supervisión del progreso y log detallados
 
 ### v1.x.x
-- 基礎爬取功能
-- 簡單並行處理
-- 基本錯誤處理
+- Funciones básicas de extracción
+- Procesamiento en paralelo simple
+- Manejo de errores básico
 
-## 🤝 貢獻
+## 🤝 Contribuciones
 
-歡迎提交 Issue 和 Pull Request 來改善這個專案！
+¡Se agradecen los Issues y Pull Requests para mejorar el proyecto! Para mejoras del código base, considere contribuir también al [repositorio original](https://github.com/Leonardo-Classroom/Slideshare-downloader).
 
-## 📄 授權
+## 📄 Licencia
 
-本專案採用 MIT 授權條款。
+Licencia MIT; ver el archivo [LICENSE](LICENSE). El proyecto original indica en su README que se distribuye bajo la licencia MIT, y este fork conserva el aviso de copyright de sus autores.
 
-## 📞 支援和幫助
+## 📞 Soporte y ayuda
 
-### 獲取幫助
-- **查看說明**：`python 1_get_urls.py --help` 或 `python 2_download_slide.py --help`
-- **快速開始**：`python quick_start.py`（推薦新手）
-- **查看範例**：`python examples.py`
-- **測試功能**：`python test_csv_numbering.py`
+### Obtener ayuda
+- **Ver la ayuda**: `python 1_get_urls.py --help` o `python 2_download_slide.py --help`
+- **Inicio rápido**: `python quick_start.py` (recomendado para empezar)
+- **Ver ejemplos**: `python examples.py`
 
-### 常見問題
-- **依賴安裝**：`pip install -r requirements.txt`
-- **瀏覽器版本**：確保 Chrome/Edge 是最新版本
-- **網路連線**：確保可以訪問 SlideShare 網站
-- **檔案權限**：確保有寫入輸出目錄的權限
+### Preguntas frecuentes
+- **Instalar dependencias**: `pip install -r requirements.txt`
+- **Versión del navegador**: asegúrese de tener Chrome/Edge actualizado
+- **Conexión**: asegúrese de poder acceder al sitio de SlideShare
+- **Permisos**: asegúrese de tener permiso de escritura en el directorio de salida
 
-### 聯繫方式
-如有問題或建議，請透過以下方式聯繫：
-- 提交 GitHub Issue
-- 查看專案文檔和範例
+## 🎉 Resumen
 
-## 🎉 總結
-
-這個兩步驟工作流程設計確保了：
-- **可靠性**：每個步驟獨立執行，失敗時可單獨重試
-- **可追蹤性**：完整的日誌和元資料記錄
-- **可擴展性**：支援從小規模測試到大規模生產
-- **可維護性**：清晰的職責分離和模組化設計
-- **易用性**：統一的參數體系和豐富的範例
+Este diseño de flujo de trabajo en dos pasos garantiza:
+- **Fiabilidad**: cada paso se ejecuta por separado y puede reintentarse de forma independiente
+- **Trazabilidad**: logs y metadatos completos
+- **Escalabilidad**: desde pruebas pequeñas hasta producción a gran escala
+- **Mantenibilidad**: responsabilidades claras y diseño modular
+- **Facilidad de uso**: parámetros unificados y abundantes ejemplos
 
 ---
 
-**SlideShare 下載工具 v2.0** - 讓簡報收集變得簡單高效！ 🚀
+**Herramienta de descarga de SlideShare v2.0** - ¡Recolectar presentaciones de forma simple y eficiente! 🚀
