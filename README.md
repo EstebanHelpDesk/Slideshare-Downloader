@@ -10,9 +10,9 @@
 > - Seguridad: se quitó la opción `--no-sandbox` al iniciar Chrome/Edge, que desactivaba el aislamiento de seguridad del navegador y no hace falta en Windows ni macOS.
 > - Se eliminaron del repositorio los archivos compilados `__pycache__/*.pyc` y se añadió un `.gitignore`.
 > - Se quitaron las referencias a archivos que no existen en el repositorio (`WORKFLOW_GUIDE.md`, `test_csv_numbering.py`).
-> - Nueva interfaz gráfica `gui.py` para usar la herramienta sin escribir comandos.
+> - Nueva interfaz gráfica `gui.py`: descarga una presentación a partir de su URL (imágenes + texto en `.txt`), sin Chrome ni Selenium.
 >
-> El funcionamiento del programa es el mismo que el original.
+> Los scripts originales (`1_get_urls.py`, `2_download_slide.py`) funcionan igual que en el proyecto original.
 
 Herramienta completa y modular para descargar presentaciones del sitio SlideShare. Usa un flujo de trabajo de dos pasos pensado para ser eficiente, fiable y fácil de seguir.
 
@@ -50,7 +50,7 @@ Paso 1: extraer URLs           Paso 2: descargar presentaciones
 slideshare_downloader/
 ├── 1_get_urls.py              # Paso 1: extraer URLs de SlideShare
 ├── 2_download_slide.py        # Paso 2: descargar imágenes de presentaciones
-├── gui.py                     # 🖥️ Interfaz gráfica (añadida en este fork)
+├── gui.py                     # 🖥️ Interfaz gráfica: descargar una presentación por URL (añadida en este fork)
 ├── quick_start.py             # 🚀 Script de inicio rápido
 ├── examples.py                # 📚 Script con ejemplos de uso detallados
 ├── slideshare_scraper/        # Paquete principal de extracción de URLs
@@ -86,17 +86,23 @@ pip install -r requirements.txt
 
 ## 🚀 Inicio rápido
 
-### Opción 0: interfaz gráfica (la más cómoda)
+### Opción 0: descargar una presentación con la interfaz gráfica (la más cómoda)
 ```bash
 python gui.py
 ```
-Se abre una ventana donde puede:
-- Elegir categoría, sección y cantidad, y ejecutar el paso 1, el paso 2 o ambos seguidos
-- Elegir de dónde descargar: lo más reciente, una carpeta concreta o un archivo CSV
-- Ver el progreso en tiempo real y detener la tarea en cualquier momento
-- Instalar las dependencias con un botón y abrir la carpeta de descargas
+Asistente guiado en tres pasos:
+1. Pegue la URL de la presentación (p. ej. `https://es.slideshare.net/slideshow/nombre/123456`) y pulse **Analizar**: muestra el título y el número de diapositivas.
+2. Elija la carpeta donde guardar. Dentro se crea una subcarpeta con el nombre de la presentación.
+3. Pulse **Descargar**.
 
-No necesita paquetes adicionales: usa Tkinter, que viene incluido con Python.
+Resultado:
+- Todas las diapositivas como imágenes JPG en la máxima resolución disponible (`001.jpg`, `002.jpg`, …).
+- Un archivo `.txt` con el texto de cada diapositiva (el texto alternativo de las imágenes), en orden.
+
+Notas:
+- No usa Chrome ni Selenium; solo necesita Python y, para guardar en JPG, Pillow (`pip install Pillow`). Sin Pillow, las imágenes se guardan en su formato original (WebP).
+- Descarga de 2 en 2 con una pausa aleatoria de 0,5 a 1,5 segundos tras cada imagen, para no saturar el servidor.
+- Si se cancela o falla alguna imagen, al volver a pulsar **Descargar** continúa donde quedó.
 
 ### Opción 1: usar el script de inicio rápido
 ```bash
@@ -532,7 +538,7 @@ Get-Content slideshare_downloader.log -Wait
 - 🌐 Traducción completa al español
 - 🛡️ Se quitó `--no-sandbox` de las opciones del navegador
 - 🧹 Se eliminaron los `.pyc` del repositorio y se añadió `.gitignore`
-- 🖥️ Nueva interfaz gráfica (`gui.py`)
+- 🖥️ Nueva interfaz gráfica (`gui.py`) para descargar una presentación por URL, con su texto en `.txt`
 
 ### v2.0.0 (2025-06-23) - Actualización mayor (original)
 - 🎉 **Refactorización completa**: arquitectura modular con responsabilidades separadas
